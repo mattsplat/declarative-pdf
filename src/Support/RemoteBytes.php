@@ -21,6 +21,9 @@ final class RemoteBytes
     private const FETCH_TIMEOUT_SECONDS = 10;
     private const MAX_REDIRECTS = 5;
 
+    /** Larger than any image worth placing; stops an endless or huge response. */
+    private const MAX_BYTES = 64 * 1024 * 1024;
+
     /** @param string $accept the Accept header to send, e.g. `image/*` */
     public static function fetch(string $url, string $accept): string
     {
@@ -62,9 +65,12 @@ final class RemoteBytes
             'ssl' => ['verify_peer' => true, 'verify_peer_name' => true],
         ]);
 
-        $bytes = @file_get_contents($url, false, $context);
+        $bytes = @file_get_contents($url, false, $context, 0, self::MAX_BYTES + 1);
         if ($bytes === false) {
             return null;
+        }
+        if (strlen($bytes) > self::MAX_BYTES) {
+            throw self::tooLarge($url);
         }
 
         // $http_response_header is populated by the HTTP(S) stream wrapper.
@@ -83,7 +89,6 @@ final class RemoteBytes
         }
 
         curl_setopt_array($handle, [
-            CURLOPT_RETURNTRANSFER => true,
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_MAXREDIRS => self::MAX_REDIRECTS,
             CURLOPT_TIMEOUT => self::FETCH_TIMEOUT_SECONDS,
@@ -94,15 +99,31 @@ final class RemoteBytes
             CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
         ]);
 
-        $body = curl_exec($handle);
+        // Returning a short count from the write callback aborts the transfer.
+        $body = '';
+        curl_setopt($handle, CURLOPT_WRITEFUNCTION, static function ($handle, string $chunk) use (&$body): int {
+            $body .= $chunk;
+
+            return strlen($body) > self::MAX_BYTES ? 0 : strlen($chunk);
+        });
+
+        $ok = curl_exec($handle);
         $status = curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
         curl_close($handle);
 
-        if (!is_string($body) || $status >= 400) {
+        if (strlen($body) > self::MAX_BYTES) {
+            throw self::tooLarge($url);
+        }
+        if ($ok === false || $status >= 400) {
             return null;
         }
 
         return $body;
+    }
+
+    private static function tooLarge(string $url): PdfException
+    {
+        return new PdfException(sprintf('%s is larger than the %d MB fetch limit.', $url, self::MAX_BYTES >> 20));
     }
 
     /** @param list<string> $headers */
