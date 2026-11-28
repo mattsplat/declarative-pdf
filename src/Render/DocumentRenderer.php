@@ -20,6 +20,7 @@ use Pdf\Node\Document;
 use Pdf\Node\Transition;
 use Pdf\Node\Watermark;
 use Pdf\Style\Stylesheet;
+use Pdf\Svg\SvgFactory;
 use Pdf\Text\Encoding;
 use Pdf\Style\StyleResolver;
 use Pdf\Support\Clock;
@@ -41,6 +42,12 @@ final class DocumentRenderer
         private readonly Clock $clock = new SystemClock(),
         private readonly bool $compress = true,
         private readonly string $producer = 'mattsplat/declarative-pdf',
+        /**
+         * Refuse to fetch an image or SVG URL that resolves — itself or through
+         * a redirect — to a loopback, private, link-local or otherwise
+         * non-public address. Turn it on whenever a URL can come from a user.
+         */
+        private readonly bool $publicUrlsOnly = false,
     ) {
     }
 
@@ -60,7 +67,8 @@ final class DocumentRenderer
             new StyleResolver($stylesheet),
             new FontRegistry($this->fontRepository),
             new LineBreaker(),
-            new ImageFactory(),
+            new ImageFactory(publicUrlsOnly: $this->publicUrlsOnly),
+            svg: new SvgFactory(publicUrlsOnly: $this->publicUrlsOnly),
         );
     }
 

@@ -27,8 +27,11 @@ final class SvgFactory
     /** @var array<string, SvgDocument> */
     private array $cache = [];
 
-    public function __construct(private readonly SvgParser $parser = new SvgParser())
-    {
+    public function __construct(
+        private readonly SvgParser $parser = new SvgParser(),
+        /** Refuse a URL, or a redirect, that resolves to a non-public address. */
+        private readonly bool $publicUrlsOnly = false,
+    ) {
     }
 
     public function fromPath(string $source): SvgDocument
@@ -74,7 +77,7 @@ final class SvgFactory
 
         if (str_starts_with($source, 'http://') || str_starts_with($source, 'https://')) {
             try {
-                return RemoteBytes::fetch($source, 'image/svg+xml');
+                return RemoteBytes::fetch($source, 'image/svg+xml', $this->publicUrlsOnly);
             } catch (PdfException $exception) {
                 throw new SvgException($exception->getMessage(), 0, $exception);
             }
