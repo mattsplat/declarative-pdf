@@ -27,11 +27,17 @@ final class RemoteBytes
     /** @param string $accept the Accept header to send, e.g. `image/*` */
     public static function fetch(string $url, string $accept): string
     {
-        $bytes = self::viaStreams($url, $accept);
-
-        if ($bytes === null && function_exists('curl_exec')) {
-            $bytes = self::viaCurl($url);
+        if (!filter_var($url, FILTER_VALIDATE_URL)) {
+            throw new PdfException('Not a valid URL: ' . $url);
         }
+
+        // curl stands in for a streams layer that cannot make the request; it
+        // is not a second attempt at a fetch that streams already failed.
+        $bytes = match (true) {
+            self::streamsCanFetch($url) => self::viaStreams($url, $accept),
+            function_exists('curl_exec') => self::viaCurl($url),
+            default => null,
+        };
 
         if ($bytes === null || $bytes === '') {
             throw new PdfException(sprintf(
@@ -44,12 +50,17 @@ final class RemoteBytes
         return $bytes;
     }
 
+    private static function streamsCanFetch(string $url): bool
+    {
+        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+
+        // The https wrapper only exists when ext-openssl is loaded.
+        return filter_var(ini_get('allow_url_fopen'), FILTER_VALIDATE_BOOLEAN)
+            && in_array($scheme, stream_get_wrappers(), true);
+    }
+
     private static function viaStreams(string $url, string $accept): ?string
     {
-        if (!filter_var($url, FILTER_VALIDATE_URL)) {
-            throw new PdfException('Not a valid URL: ' . $url);
-        }
-
         $options = [
             'method' => 'GET',
             'timeout' => self::FETCH_TIMEOUT_SECONDS,
