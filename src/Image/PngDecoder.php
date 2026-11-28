@@ -17,6 +17,9 @@ final class PngDecoder
 {
     private const SIGNATURE = "\x89PNG\r\n\x1a\n";
 
+    /** Pixel data for the alpha split is held in memory two or three times over. */
+    private const MAX_INFLATED_BYTES = 512 * 1024 * 1024;
+
     public function decode(string $bytes, string $cacheKey): ImageResource
     {
         $reader = new ByteReader($bytes);
@@ -138,8 +141,15 @@ final class PngDecoder
      */
     private function extractAlpha(string $data, int $width, int $height, int $colorType, string $cacheKey): array
     {
-        $inflated = @gzuncompress($data);
-        if ($inflated === false) {
+        // The header says exactly how much pixel data there is, so the IDAT
+        // stream is never allowed to inflate past it.
+        $expected = $height * (1 + $width * ($colorType === 4 ? 2 : 4));
+        if ($expected > self::MAX_INFLATED_BYTES) {
+            throw new ImageException('PNG with alpha is too large to decode: ' . $cacheKey);
+        }
+
+        $inflated = @gzuncompress($data, $expected);
+        if ($inflated === false || strlen($inflated) < $expected) {
             throw new ImageException('Cannot inflate PNG image data: ' . $cacheKey);
         }
 

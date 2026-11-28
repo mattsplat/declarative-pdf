@@ -21,6 +21,9 @@ final class SvgFactory
     /** gzip's magic number: an `.svgz` is a deflated SVG. */
     private const GZIP_MAGIC = "\x1f\x8b";
 
+    /** No real drawing is this much markup; a deflate bomb easily is. */
+    private const MAX_INFLATED_BYTES = 64 * 1024 * 1024;
+
     /** @var array<string, SvgDocument> */
     private array $cache = [];
 
@@ -48,9 +51,9 @@ final class SvgFactory
     private function parse(string $bytes, string $source): SvgDocument
     {
         if (str_starts_with($bytes, self::GZIP_MAGIC)) {
-            $inflated = @gzdecode($bytes);
+            $inflated = @gzdecode($bytes, self::MAX_INFLATED_BYTES);
             if ($inflated === false) {
-                throw new SvgException('Could not decompress SVGZ: ' . $source);
+                throw new SvgException('Could not decompress SVGZ (corrupt, or over 64 MB inflated): ' . $source);
             }
             $bytes = $inflated;
         }
