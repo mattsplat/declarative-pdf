@@ -70,7 +70,8 @@ final readonly class PdfOutput
     private function encodeFilename(string $name): string
     {
         if (!preg_match('/[\x80-\xFF]/', $name)) {
-            return 'filename="' . $name . '"';
+            // A quote or backslash would end or escape the quoted-string early.
+            return 'filename="' . preg_replace('/["\\\\\x00-\x1F\x7F]/', '', $name) . '"';
         }
 
         return "filename*=UTF-8''" . rawurlencode($name);
