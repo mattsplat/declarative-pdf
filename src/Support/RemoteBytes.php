@@ -89,6 +89,9 @@ final class RemoteBytes
             CURLOPT_TIMEOUT => self::FETCH_TIMEOUT_SECONDS,
             CURLOPT_CONNECTTIMEOUT => 5,
             CURLOPT_USERAGENT => 'declarative-pdf',
+            // A redirect must not be able to switch to file://, gopher:// &c.
+            CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
+            CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
         ]);
 
         $body = curl_exec($handle);
