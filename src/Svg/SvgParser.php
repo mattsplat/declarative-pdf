@@ -54,6 +54,12 @@ final class SvgParser
     /** A `use` cycle would otherwise recurse forever. */
     private const MAX_USE_DEPTH = 16;
 
+    /**
+     * Depth alone does not bound the work: ten `use`s per level, a dozen
+     * levels deep, is a few kilobytes of markup and 10^12 shapes.
+     */
+    private const MAX_USE_EXPANSIONS = 50_000;
+
     /** Paints nothing, so dropping it changes nothing. */
     private const SKIPPED = [
         'title', 'desc', 'metadata', 'script', 'defs', 'symbol',
@@ -77,6 +83,8 @@ final class SvgParser
     /** @var list<SvgShape> */
     private array $shapes = [];
 
+    private int $useExpansions = 0;
+
     private float $widthPt = 0.0;
 
     private float $heightPt = 0.0;
@@ -90,6 +98,7 @@ final class SvgParser
     {
         $this->byId = [];
         $this->shapes = [];
+        $this->useExpansions = 0;
 
         $root = $this->rootElement($xml);
         $this->index($root);
@@ -371,6 +380,12 @@ final class SvgParser
     {
         if ($depth >= self::MAX_USE_DEPTH) {
             throw new SvgException('SVG <use> nested too deeply — the document probably references itself.');
+        }
+        if (++$this->useExpansions > self::MAX_USE_EXPANSIONS) {
+            throw new SvgException(sprintf(
+                'SVG expands more than %d <use> references — refusing to render it.',
+                self::MAX_USE_EXPANSIONS,
+            ));
         }
 
         $href = $element->getAttribute('href');

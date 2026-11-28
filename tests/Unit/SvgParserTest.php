@@ -265,6 +265,19 @@ final class SvgParserTest extends TestCase
         $this->parse('<g id="loop"><use href="#loop"/></g>');
     }
 
+    public function test_a_use_tree_that_fans_out_exponentially_is_rejected(): void
+    {
+        $body = '<defs><rect id="a0" width="1" height="1"/>';
+        for ($level = 1; $level <= 12; $level++) {
+            $body .= sprintf('<g id="a%d">%s</g>', $level, str_repeat(sprintf('<use href="#a%d"/>', $level - 1), 10));
+        }
+        $body .= '</defs><use href="#a12"/>';
+
+        $this->expectException(SvgException::class);
+        $this->expectExceptionMessage('<use> references');
+        $this->parse($body);
+    }
+
     public function test_a_linear_gradient_fill_resolves_to_a_shading(): void
     {
         $document = $this->parse(
