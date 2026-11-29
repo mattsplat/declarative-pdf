@@ -32,11 +32,12 @@ transform it directly — see [Architecture](docs/architecture.md#building-the-t
 ## Gallery
 
 Rendered by the scripts in [`examples/`](examples/) — `php examples/<name>.php`.
+Start with [`hello.php`](examples/hello.php), the smallest one.
 
 | | | |
 |---|---|---|
-| [![hello](docs/images/hello.png)](examples/hello.php) | [![styled](docs/images/styled.png)](examples/styled.php) | [![chart](docs/images/chart.png)](examples/chart.php) |
-| **hello** — the model in one page | **styled** — a house style via stylesheet | **chart** — bar / line / pie / sparkline |
+| [![intro](docs/images/intro.png)](examples/intro.php) | [![styled](docs/images/styled.png)](examples/styled.php) | [![chart](docs/images/chart.png)](examples/chart.php) |
+| **intro** — the model in one page | **styled** — a house style via stylesheet | **chart** — bar / line / pie / sparkline |
 | [![form](docs/images/form.png)](examples/form.php) | [![shapes](docs/images/shapes.png)](examples/shapes.php) | [![sheet](docs/images/sheet.png)](examples/sheet.php) |
 | **form** — AcroForm fields, self-drawn | **shapes** — gradients + path clipping | **sheet** — ARCH D, absolute layout |
 
