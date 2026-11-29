@@ -13,6 +13,9 @@
 /tests              export-ignore
 # tools/makefont/ is NOT export-ignored: it is how users build embedded-font
 # definitions from a .ttf/.otf, and the docs reference it.
+# Its two PHP files are stored with FPDF's CRLF line endings; leave them alone
+# so a one-line fix is not a whole-file diff.
+/tools/makefont/*.php -text
 
 # Binary reference data — never diff or merge these.
 *.pdf   binary
