@@ -61,7 +61,7 @@ Document::create()
         $p->paragraph(
             'Anything that would paint but cannot be reproduced — text, filters, masks, '
             . 'stylesheets — raises an SvgException rather than being silently dropped.',
-            new StylePatch(fontSizePt: 9.0),
+            new StylePatch(fontSizePt: 9),
         );
 
         // Absolute placement: the frames show the rectangles being fitted into.

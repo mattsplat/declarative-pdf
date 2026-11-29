@@ -37,18 +37,18 @@ use Pdf\Text\InlineSequence;
 
 const LONG_LEDGER_ROWS = 3060;
 
-$navy = Color::rgb(19, 33, 68);
-$accent = Color::rgb(64, 120, 200);
+$navy = Color::fromHex('#132144');
+$accent = Color::fromHex('#4078c8');
 $muted = Color::gray(115);
 
-$base = (new StylePatch(fontSizePt: 10.5, lineHeight: 1.4, color: Color::rgb(28, 30, 36)))
+$base = (new StylePatch(fontSizePt: 10.5, lineHeight: 1.4, color: Color::fromHex('#1c1e24')))
     ->applyTo(Style::default());
 
 $sheet = (new Stylesheet())
-    ->heading(1, new StylePatch(color: $navy, fontSizePt: 22.0, spaceAfterPt: 4.0))
-    ->heading(2, new StylePatch(color: $navy, fontSizePt: 14.0, spaceBeforePt: 12.0, spaceAfterPt: 4.0))
-    ->heading(3, new StylePatch(color: Color::gray(70), fontSizePt: 11.5, spaceBeforePt: 8.0, spaceAfterPt: 3.0))
-    ->paragraph(new StylePatch(align: TextAlign::Justify, spaceAfterPt: 7.0));
+    ->heading(1, new StylePatch(color: $navy, fontSizePt: 22, spaceAfterPt: 4))
+    ->heading(2, new StylePatch(color: $navy, fontSizePt: 14, spaceBeforePt: 12, spaceAfterPt: 4))
+    ->heading(3, new StylePatch(color: Color::gray(70), fontSizePt: 11.5, spaceBeforePt: 8, spaceAfterPt: 3))
+    ->paragraph(new StylePatch(align: TextAlign::Justify, spaceAfterPt: 7));
 
 $chapters = long_chapters();
 
@@ -60,7 +60,7 @@ $doc = Document::create()
         ->creator('examples/long.php'))
     ->baseStyle($base)
     ->stylesheet($sheet)
-    ->pageNumbers('Page {n} of {N}', TextAlign::Center, 8.0, $muted)
+    ->pageNumbers('Page {n} of {N}', TextAlign::Center, 8, $muted)
     ->cover(fn ($c) => $c
         ->layout(CoverLayout::Centered)
         ->title('One Hundred Pages')
@@ -76,7 +76,7 @@ $doc->bookmark('Appendix — block ledger', 'ledger', 0);
 $doc->page(function (PageBuilder $p) use ($accent, $muted, $chapters): void {
     $p->header(fn (PageContext $c) => new Paragraph(
         'ONE HUNDRED PAGES   ·   LAYOUT STRESS TEST',
-        new StylePatch(fontSizePt: 7.5, color: $muted, spaceAfterPt: 0.0),
+        new StylePatch(fontSizePt: 7.5, color: $muted, spaceAfterPt: 0),
     ));
 
     $p->anchor('preface');
@@ -109,14 +109,14 @@ $doc->page(function (PageBuilder $p) use ($accent, $muted, $chapters): void {
         . 'the same structure, without page numbers — those are only known '
         . 'after pagination, which is why the footer can say “of 100” on every '
         . 'sheet including this one.',
-        new StylePatch(spaceAfterPt: 8.0),
+        new StylePatch(spaceAfterPt: 8),
     );
     $p->orderedList(array_map(
         static fn (array $chapter): string => $chapter['title'] . ' — ' . $chapter['kicker'],
         $chapters,
     ));
     $p->paragraph('Appendix — the block ledger, one row per measured box.',
-        new StylePatch(spaceBeforePt: 4.0));
+        new StylePatch(spaceBeforePt: 4));
 
     foreach ($chapters as $index => $chapter) {
         $p->pageBreak();
@@ -137,18 +137,18 @@ $doc->page(function (PageBuilder $p) use ($accent, $muted, $chapters): void {
 
     $p->dataTable(
         DataTable::of(long_ledger(LONG_LEDGER_ROWS, $chapters))
-            ->column('id', 'Id', width: ColumnWidth::fixed(70.0))
+            ->column('id', 'Id', width: ColumnWidth::fixed(70))
             ->column('chapter', 'Chapter')
             ->column('node', 'Node')
-            ->column('width', 'W (pt)', TextAlign::Right, ColumnWidth::fixed(58.0), static fn (mixed $v): string => number_format((float) $v, 1))
-            ->column('height', 'H (pt)', TextAlign::Right, ColumnWidth::fixed(58.0), static fn (mixed $v): string => number_format((float) $v, 1))
-            ->column('split', 'Split', TextAlign::Right, ColumnWidth::fixed(48.0))
+            ->column('width', 'W (pt)', TextAlign::Right, ColumnWidth::fixed(58), static fn (mixed $v): string => number_format((float) $v, 1))
+            ->column('height', 'H (pt)', TextAlign::Right, ColumnWidth::fixed(58), static fn (mixed $v): string => number_format((float) $v, 1))
+            ->column('split', 'Split', TextAlign::Right, ColumnWidth::fixed(48))
             ->groupBy('chapter')
             ->totals([
                 'width' => Total::avg(),
                 'height' => Total::sum(),
             ])
-            ->headerBackground(Color::rgb(230, 236, 245))
+            ->headerBackground(Color::fromHex('#e6ecf5'))
             ->borderColor(Color::gray(205)),
     );
 
@@ -359,11 +359,11 @@ function long_render_chapter(PageBuilder $p, array $chapter, int $index, Color $
     $p->anchor($chapter['id']);
     $p->heading(1, sprintf('%d.  %s', $index + 1, $chapter['title']));
     $p->paragraph($chapter['kicker'], new StylePatch(
-        fontSizePt: 12.0,
+        fontSizePt: 12,
         color: Color::gray(90),
         align: TextAlign::Left,
         italic: true,
-        spaceAfterPt: 10.0,
+        spaceAfterPt: 10,
     ));
     $p->paragraph($chapter['lead']);
     foreach ($chapter['body'] as $paragraph) {
@@ -381,8 +381,8 @@ function long_render_chapter(PageBuilder $p, array $chapter, int $index, Color $
         $p->chart(Chart::bar(
             [Series::of('Paragraphs', $values, $accent)],
             $labels,
-            160.0,
-            42.0,
+            160,
+            42,
             Unit::Mm,
             LegendPosition::Bottom,
         ));
@@ -408,8 +408,8 @@ function long_render_chapter(PageBuilder $p, array $chapter, int $index, Color $
             ['kind' => 'Charts', 'count' => $index === 6 ? 1 : 0],
         ])
             ->column('kind', 'Kind')
-            ->column('count', 'Count', TextAlign::Right, ColumnWidth::fixed(72.0))
-            ->headerBackground(Color::rgb(230, 236, 245))
+            ->column('count', 'Count', TextAlign::Right, ColumnWidth::fixed(72))
+            ->headerBackground(Color::fromHex('#e6ecf5'))
             ->borderColor(Color::gray(205)),
     );
 
@@ -419,11 +419,11 @@ function long_render_chapter(PageBuilder $p, array $chapter, int $index, Color $
                 InlineSequence::of('Chapter ')
                     ->withBold($chapter['title'])
                     ->withRun(' is still just blocks in a tree. The next sheet is the same story, or, after the last chapter, the ledger.'),
-                new StylePatch(spaceAfterPt: 0.0),
+                new StylePatch(spaceAfterPt: 0),
             ),
         ],
         title: 'Keep going',
-        background: Color::rgb(249, 250, 252),
+        background: Color::fromHex('#f9fafc'),
     ));
 }
 
@@ -447,8 +447,8 @@ function long_ledger(int $rows, array $chapters): array
                 'id' => sprintf('B-%04d', $n),
                 'chapter' => $chapter['title'],
                 'node' => $nodes[($n + $chapterIndex) % count($nodes)],
-                'width' => 120.0 + (float) (($n * 17) % 400),
-                'height' => 8.0 + (float) (($n * 13) % 96),
+                'width' => 120 + (float) (($n * 17) % 400),
+                'height' => 8 + (float) (($n * 13) % 96),
                 'split' => $n % 7 === 0 ? 'yes' : 'no',
             ];
         }

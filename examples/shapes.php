@@ -43,13 +43,13 @@ $star = static function (float $r, int $points = 5): array {
 };
 
 $sunset = [
-    GradientStop::at(0.0, Color::fromHex('#f9d976')),
+    GradientStop::at(0, Color::fromHex('#f9d976')),
     GradientStop::at(0.55, Color::fromHex('#e96443')),
-    GradientStop::at(1.0, Color::fromHex('#6a1b4d')),
+    GradientStop::at(1, Color::fromHex('#6a1b4d')),
 ];
 $sky = [
-    GradientStop::at(0.0, Color::fromHex('#e6f2ff')),
-    GradientStop::at(1.0, Color::fromHex('#2f6fbf')),
+    GradientStop::at(0, Color::fromHex('#e6f2ff')),
+    GradientStop::at(1, Color::fromHex('#2f6fbf')),
 ];
 
 Document::create()
@@ -65,34 +65,34 @@ Document::create()
 
         $p->heading(2, 'In block flow');
         $p->path(Path::rectangle(120, 12, Paint::filled(Color::fromHex('#2f6fbf')),
-            patch: new StylePatch(spaceAfterPt: 6.0)));
+            patch: new StylePatch(spaceAfterPt: 6)));
         $p->path(Path::ellipse(120, 16, new Paint(
             fill: Color::fromHex('#e8eef8'),
             stroke: Color::fromHex('#2f6fbf'),
             strokeWidthPt: 1.5,
-        ), patch: new StylePatch(spaceAfterPt: 6.0)));
-        $p->path(Path::line(0, 0, 170, 0, Paint::stroked(Color::gray(150), 1.0),
-            patch: new StylePatch(spaceAfterPt: 8.0)));
+        ), patch: new StylePatch(spaceAfterPt: 6)));
+        $p->path(Path::line(0, 0, 170, 0, Paint::stroked(Color::gray(150), 1),
+            patch: new StylePatch(spaceAfterPt: 8)));
 
         $p->heading(2, 'Fill rules');
         $p->paragraph('The same pentagram, non-zero (solid) then even-odd (hollow centre):');
         $p->spacer(30);
-        $p->place(24, 100, 28, 28, [Path::polygon($star(14.0), Paint::filled(Color::fromHex('#d9803c')))],
+        $p->place(24, 100, 28, 28, [Path::polygon($star(14), Paint::filled(Color::fromHex('#d9803c')))],
             shrink: ShrinkMode::None);
-        $p->place(62, 100, 28, 28, [Path::polygon($star(14.0), Paint::filled(Color::fromHex('#d9803c'), FillRule::EvenOdd))],
+        $p->place(62, 100, 28, 28, [Path::polygon($star(14), Paint::filled(Color::fromHex('#d9803c'), FillRule::EvenOdd))],
             shrink: ShrinkMode::None);
 
-        $p->heading(2, 'Caps and joins', new StylePatch(spaceBeforePt: 10.0));
+        $p->heading(2, 'Caps and joins', new StylePatch(spaceBeforePt: 10));
         $p->paragraph('Butt / round / square caps; miter / round / bevel joins:');
         $p->spacer(26);
-        $y = 148.0;
+        $y = 148;
         foreach ([LineCap::Butt, LineCap::Round, LineCap::Square] as $i => $cap) {
             $p->place(24 + $i * 24, $y, 22, 8, [
                 Path::of(
                     [PathCommand::moveTo(1, 4), PathCommand::lineTo(17, 4)],
                     22,
                     8,
-                    Paint::stroked(Color::gray(60), 6.0, $cap),
+                    Paint::stroked(Color::gray(60), 6, $cap),
                 ),
             ], shrink: ShrinkMode::None);
         }
@@ -102,7 +102,7 @@ Document::create()
                     [PathCommand::moveTo(2, 16), PathCommand::lineTo(14, 2), PathCommand::lineTo(26, 16)],
                     28,
                     18,
-                    new Paint(stroke: Color::fromHex('#3f9d5a'), strokeWidthPt: 6.0, lineJoin: $join),
+                    new Paint(stroke: Color::fromHex('#3f9d5a'), strokeWidthPt: 6, lineJoin: $join),
                 ),
             ], shrink: ShrinkMode::None);
         }
@@ -116,21 +116,21 @@ Document::create()
             . 'Stops and geometry are fractions of the shape\'s box.');
 
         $p->path(Path::rectangle(150, 24, Paint::gradient(LinearGradient::horizontal($sunset)),
-            patch: new StylePatch(spaceAfterPt: 6.0)));
+            patch: new StylePatch(spaceAfterPt: 6)));
         $p->path(Path::ellipse(150, 24, Paint::gradient(RadialGradient::centered($sky)),
-            patch: new StylePatch(spaceAfterPt: 6.0)));
-        $p->path(Path::rectangle(150, 24, Paint::gradient(LinearGradient::between($sunset, 0.0, 0.0, 1.0, 1.0)),
-            patch: new StylePatch(spaceAfterPt: 10.0)));
+            patch: new StylePatch(spaceAfterPt: 6)));
+        $p->path(Path::rectangle(150, 24, Paint::gradient(LinearGradient::between($sunset, 0, 0, 1, 1)),
+            patch: new StylePatch(spaceAfterPt: 10)));
 
         $p->heading(2, 'Clipped to a shape');
         $p->paragraph('clip() masks its children to a Path region. Here a headline '
             . 'and a gradient panel are cut to a six-pointed star.');
         $p->spacer(6);
         $p->clip(
-            Path::polygon($star(30.0, 6), Paint::filled(Color::black())),
+            Path::polygon($star(30, 6), Paint::filled(Color::black())),
             [
                 new Paragraph('CLIP', new StylePatch(
-                    fontSizePt: 30.0, bold: true, color: Color::white(), align: TextAlign::Center,
+                    fontSizePt: 30, bold: true, color: Color::white(), align: TextAlign::Center,
                 )),
                 Path::rectangle(60, 46, Paint::gradient(LinearGradient::vertical($sunset))),
             ],
@@ -146,8 +146,8 @@ Document::create()
         // full-bleed gradient ground
         $p->place(0, 0, 210, 297, [Path::rectangle(210, 297, Paint::gradient(
             LinearGradient::vertical([
-                GradientStop::at(0.0, Color::fromHex('#10203a')),
-                GradientStop::at(1.0, Color::fromHex('#3a1030')),
+                GradientStop::at(0, Color::fromHex('#10203a')),
+                GradientStop::at(1, Color::fromHex('#3a1030')),
             ]),
         ))], shrink: ShrinkMode::None);
 
@@ -157,7 +157,7 @@ Document::create()
             $cx = 105 + 68 * cos($a) - 6;
             $cy = 150 + 68 * sin($a) - 6;
             $p->place($cx, $cy, 12, 12, [
-                Path::polygon($star(6.0), Paint::filled(Color::fromHex('#f9d976'))),
+                Path::polygon($star(6), Paint::filled(Color::fromHex('#f9d976'))),
             ], shrink: ShrinkMode::None);
         }
 
@@ -173,9 +173,9 @@ Document::create()
         ], shrink: ShrinkMode::None);
 
         $p->place(20, 118, 170, 64, [
-            new Paragraph('VECTOR', new StylePatch(fontSizePt: 54.0, bold: true, color: Color::white(), align: TextAlign::Center)),
+            new Paragraph('VECTOR', new StylePatch(fontSizePt: 54, bold: true, color: Color::white(), align: TextAlign::Center)),
             new Paragraph('drawn, filled, gradient-shaded and clipped', new StylePatch(
-                fontSizePt: 12.0, color: Color::fromHex('#f9d976'), align: TextAlign::Center,
+                fontSizePt: 12, color: Color::fromHex('#f9d976'), align: TextAlign::Center,
             )),
         ], shrink: ShrinkMode::None);
     })

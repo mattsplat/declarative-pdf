@@ -29,16 +29,16 @@ use Pdf\Style\TextAlign;
  *                                       document default (slide 3 lingers)
  */
 
-$ink = Color::rgb(24, 28, 40);
-$accent = Color::rgb(70, 120, 210);
+$ink = Color::fromHex('#181c28');
+$accent = Color::fromHex('#4678d2');
 
-$title = new StylePatch(fontSizePt: 30.0, color: $ink, align: TextAlign::Center, spaceBeforePt: 120.0);
-$lede = new StylePatch(fontSizePt: 14.0, color: Color::gray(90), align: TextAlign::Center);
-$bullet = new StylePatch(fontSizePt: 16.0, color: $ink, spaceBeforePt: 8.0);
+$title = new StylePatch(fontSizePt: 30, color: $ink, align: TextAlign::Center, spaceBeforePt: 120);
+$lede = new StylePatch(fontSizePt: 14, color: Color::gray(90), align: TextAlign::Center);
+$bullet = new StylePatch(fontSizePt: 16, color: $ink, spaceBeforePt: 8);
 
 Document::create()
     ->meta(fn ($m) => $m->title('Declarative PDF — a deck')->author('declarative-pdf'))
-    ->presentation(advanceSeconds: 4.0)
+    ->presentation(advanceSeconds: 4)
     ->page(function ($p) use ($title, $lede): void {
         $p->orientation(Orientation::Landscape)
             ->transition(Transition::fade(0.6))
@@ -58,7 +58,7 @@ Document::create()
     ->page(function ($p) use ($accent, $bullet): void {
         $p->orientation(Orientation::Landscape)
             ->transition(Transition::split(TransitionAxis::Vertical))
-            ->autoAdvance(8.0)
+            ->autoAdvance(8)
             ->heading(2, 'This slide lingers', new StylePatch(color: $accent))
             ->paragraph('It set ->autoAdvance(8.0), overriding the 4-second document default.', $bullet);
     })

@@ -30,56 +30,56 @@ use Pdf\Style\TextAlign;
  * the native /SubmitForm and /ResetForm actions.
  */
 
-$navy = Color::rgb(20, 34, 66);
+$navy = Color::fromHex('#142242');
 $muted = Color::gray(110);
 
 $sectionRule = fn (string $title) => new Container(
     [new Paragraph(strtoupper($title), new StylePatch(
-        fontSizePt: 9.0,
+        fontSizePt: 9,
         bold: true,
         color: Color::white(),
-        spaceAfterPt: 0.0,
+        spaceAfterPt: 0,
     ))],
     new StylePatch(
         background: $navy,
-        paddingPt: Edges::symmetric(3.0, 6.0),
-        spaceBeforePt: 12.0,
-        spaceAfterPt: 8.0,
+        paddingPt: Edges::symmetric(3, 6),
+        spaceBeforePt: 12,
+        spaceAfterPt: 8,
     ),
 );
 
 Document::create()
     ->meta(fn ($m) => $m->title('Membership application')->subject('AcroForm showcase'))
-    ->pageNumbers('Application form  ·  page {n} of {N}', TextAlign::Center, 8.0, $muted)
+    ->pageNumbers('Application form  ·  page {n} of {N}', TextAlign::Center, 8, $muted)
     ->page(function ($p) use ($navy, $muted, $sectionRule): void {
         $p->header(fn (PageContext $c) => new Paragraph(
             'RIVERSIDE MAKERS GUILD',
-            new StylePatch(fontSizePt: 8.0, color: $muted, spaceAfterPt: 0.0),
+            new StylePatch(fontSizePt: 8, color: $muted, spaceAfterPt: 0),
         ));
 
         $p->heading(1, 'Membership application', new StylePatch(color: $navy));
         $p->paragraph(
             'Complete both pages. Fields marked required must be filled before the '
             . 'form will submit.',
-            new StylePatch(color: $muted, spaceAfterPt: 4.0),
+            new StylePatch(color: $muted, spaceAfterPt: 4),
         );
 
         $p->add($sectionRule('Applicant'));
         $p->field(new TextField(name: 'applicant.name', label: 'Full name', required: true));
         $p->field(new TextField(name: 'applicant.email', label: 'Email address', required: true));
-        $p->field(new TextField(name: 'applicant.phone', label: 'Phone', widthPt: 200.0));
+        $p->field(new TextField(name: 'applicant.phone', label: 'Phone', widthPt: 200));
         $p->field(new TextField(
             name: 'applicant.member_id',
             label: 'Existing member ID (one digit per box, if renewing)',
             maxLength: 6,
             comb: true,
-            widthPt: 150.0,
+            widthPt: 150,
         ));
         $p->field(new TextField(
             name: 'applicant.address',
             label: 'Postal address',
             multiline: true,
-            heightPt: 54.0,
+            heightPt: 54,
         ));
 
         $p->add($sectionRule('Preferences'));
@@ -100,10 +100,10 @@ Document::create()
             options: ['wood' => 'Woodwork', 'metal' => 'Metalwork', 'textile' => 'Textiles', 'electronics' => 'Electronics', 'print' => '3D printing'],
             selected: ['wood'],
             label: 'Interests (select all that apply)',
-            heightPt: 66.0,
+            heightPt: 66,
             multiSelect: true,
             sort: false,
-            patch: new StylePatch(fontSizePt: 8.5, lineHeight: 2.25, spaceBeforePt: 0.5, paddingPt: Edges::symmetric(1.4, 1.0)),
+            patch: new StylePatch(fontSizePt: 8.5, lineHeight: 2.25, spaceBeforePt: 0.5, paddingPt: Edges::symmetric(1.4, 1)),
         ));
         $p->field(new Checkbox(
             name: 'applicant.newsletter',
@@ -114,14 +114,14 @@ Document::create()
     ->page(function ($p) use ($navy, $muted, $sectionRule): void {
         $p->header(fn (PageContext $c) => new Paragraph(
             'RIVERSIDE MAKERS GUILD',
-            new StylePatch(fontSizePt: 8.0, color: $muted, spaceAfterPt: 0.0),
+            new StylePatch(fontSizePt: 8, color: $muted, spaceAfterPt: 0),
         ));
 
         $p->heading(2, 'Page 2 — declarations', new StylePatch(color: $navy));
 
         $p->add($sectionRule('Emergency contact'));
         $p->field(new TextField(name: 'emergency.name', label: 'Name'));
-        $p->field(new TextField(name: 'emergency.phone', label: 'Phone', widthPt: 200.0));
+        $p->field(new TextField(name: 'emergency.phone', label: 'Phone', widthPt: 200));
 
         $p->add($sectionRule('Declarations'));
         $p->field(new Checkbox(
@@ -141,8 +141,8 @@ Document::create()
         ));
 
         $p->add($sectionRule('Signature'));
-        $p->field(new SignatureField(name: 'applicant.signature', label: 'Signed', widthPt: 240.0));
-        $p->field(new TextField(name: 'applicant.date', label: 'Date', widthPt: 120.0));
+        $p->field(new SignatureField(name: 'applicant.signature', label: 'Signed', widthPt: 240));
+        $p->field(new TextField(name: 'applicant.date', label: 'Date', widthPt: 120));
 
         $p->spacer(6);
         $p->field(PushButton::submit(
@@ -157,7 +157,7 @@ Document::create()
             'Submit and Reset are native PDF actions — no JavaScript. In a browser '
             . 'viewer the form still fills and prints; only the submit round-trip '
             . 'needs a PDF client that honours /SubmitForm.',
-            new StylePatch(fontSizePt: 8.0, color: $muted, spaceBeforePt: 12.0),
+            new StylePatch(fontSizePt: 8, color: $muted, spaceBeforePt: 12),
         );
     })
     ->save(__DIR__ . '/form.pdf');

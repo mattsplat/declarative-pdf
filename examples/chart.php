@@ -29,14 +29,14 @@ use Pdf\Style\TextAlign;
 $blue = Color::fromHex('#2f6fbf');
 $green = Color::fromHex('#3f9d5a');
 $amber = Color::fromHex('#d9803c');
-$ink = Color::rgb(22, 28, 40);
+$ink = Color::fromHex('#161c28');
 $muted = Color::gray(120);
 
 /** One KPI cell: label, big figure, sparkline. */
 $kpiCell = static fn (string $label, string $value, array $spark, Color $colour): TableCell => new TableCell([
-    new Paragraph($label, new StylePatch(fontSizePt: 8.5, color: $muted, spaceAfterPt: 1.0)),
-    new Paragraph($value, new StylePatch(fontSizePt: 19.0, bold: true, spaceAfterPt: 3.0)),
-    Chart::sparkline($spark, 120.0, 15.0, $colour),
+    new Paragraph($label, new StylePatch(fontSizePt: 8.5, color: $muted, spaceAfterPt: 1)),
+    new Paragraph($value, new StylePatch(fontSizePt: 19, bold: true, spaceAfterPt: 3)),
+    Chart::sparkline($spark, 120, 15, $colour),
 ]);
 
 Document::create()
@@ -46,7 +46,7 @@ Document::create()
 
         $p->header(fn (PageContext $c) => new Paragraph(
             'WEEKLY DASHBOARD   ' . date('Y-m-d'),
-            new StylePatch(fontSizePt: 7.5, color: $muted, spaceAfterPt: 0.0),
+            new StylePatch(fontSizePt: 7.5, color: $muted, spaceAfterPt: 0),
         ));
 
         $p->heading(1, 'This week', new StylePatch(color: $ink));
@@ -57,22 +57,22 @@ Document::create()
                 new TableRow([
                     $kpiCell('Sessions', '48.2k', [30, 34, 31, 40, 44, 41, 48], $blue),
                     $kpiCell('Signups', '1,204', [120, 150, 138, 172, 165, 190, 205], $green),
-                    $kpiCell('Churn', '2.1%', [3.0, 2.8, 2.6, 2.5, 2.4, 2.2, 2.1], $amber),
+                    $kpiCell('Churn', '2.1%', [3, 2.8, 2.6, 2.5, 2.4, 2.2, 2.1], $amber),
                 ]),
             ],
-            [ColumnWidth::fraction(1.0), ColumnWidth::fraction(1.0), ColumnWidth::fraction(1.0)],
-            borderWidthPt: 0.0,
+            [ColumnWidth::fraction(1), ColumnWidth::fraction(1), ColumnWidth::fraction(1)],
+            borderWidthPt: 0,
         ));
 
-        $p->heading(2, 'Revenue vs. cost', new StylePatch(spaceBeforePt: 8.0));
+        $p->heading(2, 'Revenue vs. cost', new StylePatch(spaceBeforePt: 8));
         $p->chart(Chart::bar(
             [
                 Series::of('Revenue', [32, 58, 41, 76, 69, 88], $blue),
-                Series::of('Cost', [21, 30, 27, 44, 40, 47], Color::rgb(160, 190, 225)),
+                Series::of('Cost', [21, 30, 27, 44, 40, 47], Color::fromHex('#a0bee1')),
             ],
             ['W1', 'W2', 'W3', 'W4', 'W5', 'W6'],
-            160.0,
-            52.0,
+            160,
+            52,
             Unit::Mm,
             LegendPosition::Bottom,
         ));
@@ -84,8 +84,8 @@ Document::create()
                 Series::of('Last week', [110, 128, 132, 150, 162, 155, 170], Color::gray(170)),
             ],
             ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-            160.0,
-            48.0,
+            160,
+            48,
             Unit::Mm,
             LegendPosition::Bottom,
         ));
@@ -94,7 +94,7 @@ Document::create()
         $p->chart(Chart::pie(
             [45, 25, 18, 12],
             ['Direct', 'Search', 'Social', 'Referral'],
-            52.0,
+            52,
             Unit::Mm,
             LegendPosition::Right,
         ));
@@ -103,7 +103,7 @@ Document::create()
             'A bar axis always includes zero; a line axis fits its data. Series '
             . 'colours left null come from a fixed palette by position, so the '
             . 'same data always renders the same bytes.',
-            new StylePatch(fontSizePt: 8.5, color: $muted, align: TextAlign::Justify, spaceBeforePt: 6.0),
+            new StylePatch(fontSizePt: 8.5, color: $muted, align: TextAlign::Justify, spaceBeforePt: 6),
         );
     })
     ->save(__DIR__ . '/chart.pdf');

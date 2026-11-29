@@ -31,7 +31,7 @@ Document::create()
                 new TableRow([new TableCell('Line'), new TableCell('Q2'), new TableCell('Q3')]),
                 new TableRow([new TableCell('Revenue'), new TableCell('12.4'), new TableCell('13.9')]),
             ],
-            [ColumnWidth::fraction(1.0), ColumnWidth::fixed(60.0), ColumnWidth::fixed(60.0)],
+            [ColumnWidth::fraction(1), ColumnWidth::fixed(60), ColumnWidth::fixed(60)],
             headerRows: 1,
         )))
     ->save(__DIR__ . '/extract-text.pdf');

@@ -23,7 +23,7 @@ use Pdf\Text\InlineSequence;
  * blocks; the layout engine places them and breaks the page where it must.
  */
 
-$ink = Color::rgb(24, 33, 54);
+$ink = Color::fromHex('#182136');
 $muted = Color::gray(110);
 
 Document::create()
@@ -36,7 +36,7 @@ Document::create()
     ->page(function ($p) use ($ink, $muted): void {
         $p->header(fn (PageContext $c) => new Paragraph(
             'declarative-pdf',
-            new StylePatch(fontSizePt: 8.0, color: $muted, spaceAfterPt: 0.0),
+            new StylePatch(fontSizePt: 8, color: $muted, spaceAfterPt: 0),
         ));
 
         $p->heading(1, 'Hello, World', new StylePatch(color: $ink));
@@ -45,7 +45,7 @@ Document::create()
             . 'This is a from-scratch reimagining: a document is an immutable tree '
             . 'of nodes, and a "measure, paginate, render, serialise" pipeline '
             . 'decides where everything lands.',
-            new StylePatch(align: TextAlign::Justify, lineHeight: 1.5, spaceAfterPt: 10.0),
+            new StylePatch(align: TextAlign::Justify, lineHeight: 1.5, spaceAfterPt: 10),
         );
 
         $p->paragraph(
@@ -61,19 +61,19 @@ Document::create()
                 ->withBreak()
                 ->withRun('starts a new line without ending the paragraph, and the '
                     . 'greedy line breaker fills each line the way MultiCell did.'),
-            new StylePatch(align: TextAlign::Justify, lineHeight: 1.5, spaceAfterPt: 14.0),
+            new StylePatch(align: TextAlign::Justify, lineHeight: 1.5, spaceAfterPt: 14),
         );
 
         $p->container([
             new Paragraph(
                 'What the pipeline does for you',
-                new StylePatch(bold: true, color: $ink, spaceAfterPt: 0.0),
+                new StylePatch(bold: true, color: $ink, spaceAfterPt: 0),
             ),
         ], new StylePatch(
-            paddingPt: new Edges(8.0, 12.0, 8.0, 12.0),
-            border: new Border(new Edges(0.0, 0.0, 0.0, 2.0), Color::rgb(70, 110, 200)),
-            background: Color::rgb(244, 247, 252),
-            spaceAfterPt: 8.0,
+            paddingPt: new Edges(8, 12, 8, 12),
+            border: new Border(new Edges(0, 0, 0, 2), Color::fromHex('#466ec8')),
+            background: Color::fromHex('#f4f7fc'),
+            spaceAfterPt: 8,
         ));
 
         $p->bulletList([
@@ -85,7 +85,7 @@ Document::create()
                 . 'it when you ask.',
             'Emits a deterministic PDF — the same input bytes out identical bytes, '
                 . 'which is what makes the golden-file tests possible.',
-        ], new StylePatch(spaceAfterPt: 12.0));
+        ], new StylePatch(spaceAfterPt: 12));
 
         $p->rule(0.75, Color::gray(210));
         $p->paragraph(

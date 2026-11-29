@@ -38,7 +38,7 @@ use Pdf\Style\ColumnWidth;
 use Pdf\Style\StylePatch;
 use Pdf\Style\TextAlign;
 
-$navy = Color::rgb(20, 34, 66);
+$navy = Color::fromHex('#142242');
 $tmp = sys_get_temp_dir();
 $sources = [];
 
@@ -48,10 +48,10 @@ Document::create()
     ->meta(fn ($m) => $m->title('Quarterly Review'))
     ->page(fn ($p) => $p
         ->size(PageSize::letter())
-        ->heading(1, 'Quarterly Review', new StylePatch(color: $navy, fontSizePt: 34.0))
+        ->heading(1, 'Quarterly Review', new StylePatch(color: $navy, fontSizePt: 34))
         ->paragraph('Q3 — generated as its own document, then merged.',
-            new StylePatch(color: Color::gray(110), spaceAfterPt: 16.0))
-        ->chart(Chart::pie([48, 28, 24], ['Product', 'Services', 'Other'], 60.0,
+            new StylePatch(color: Color::gray(110), spaceAfterPt: 16))
+        ->chart(Chart::pie([48, 28, 24], ['Product', 'Services', 'Other'], 60,
             Unit::Mm, LegendPosition::Right)))
     ->save($sources[0]);
 
@@ -75,7 +75,7 @@ Document::create()
                 new TableRow([new TableCell('Cost'), new TableCell('8.1', patch: new StylePatch(align: TextAlign::Right)), new TableCell('8.6', patch: new StylePatch(align: TextAlign::Right))]),
                 new TableRow([new TableCell('Margin'), new TableCell('4.3', patch: new StylePatch(align: TextAlign::Right)), new TableCell('5.3', patch: new StylePatch(align: TextAlign::Right))]),
             ],
-            [ColumnWidth::fraction(1.0), ColumnWidth::fixed(60.0), ColumnWidth::fixed(60.0)],
+            [ColumnWidth::fraction(1), ColumnWidth::fixed(60), ColumnWidth::fixed(60)],
             headerRows: 1,
         )))
     ->save($sources[1]);
@@ -89,7 +89,7 @@ Document::create()
         ->chart(Chart::bar(
             [Series::of('Revenue', [3.9, 4.2, 4.6, 4.4, 4.8, 5.2])],
             ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'],
-            220.0, 90.0, Unit::Mm, LegendPosition::None,
+            220, 90, Unit::Mm, LegendPosition::None,
         )))
     ->save($sources[2]);
 

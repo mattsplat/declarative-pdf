@@ -27,20 +27,20 @@ use Pdf\Style\TextAlign;
  * data table with a totals row, and an embedded chart.
  */
 
-$navy = Color::rgb(19, 33, 68);
-$accent = Color::rgb(64, 120, 200);
+$navy = Color::fromHex('#132144');
+$accent = Color::fromHex('#4078c8');
 $muted = Color::gray(115);
 
 $callout = static fn (string $title, string $body): array => [
-    new Paragraph($title, new StylePatch(bold: true, color: $navy, spaceAfterPt: 3.0)),
+    new Paragraph($title, new StylePatch(bold: true, color: $navy, spaceAfterPt: 3)),
     new Paragraph($body),
 ];
 $calloutPatch = new StylePatch(
-    paddingPt: Edges::all(10.0),
-    border: new Border(new Edges(0.0, 0.0, 0.0, 3.0), $accent),
-    background: Color::rgb(244, 247, 252),
-    spaceBeforePt: 10.0,
-    spaceAfterPt: 10.0,
+    paddingPt: Edges::all(10),
+    border: new Border(new Edges(0, 0, 0, 3), $accent),
+    background: Color::fromHex('#f4f7fc'),
+    spaceBeforePt: 10,
+    spaceAfterPt: 10,
 );
 
 $doc = Document::create()
@@ -58,7 +58,7 @@ $doc = Document::create()
 $doc->page(function ($p) use ($navy, $accent, $muted, $callout, $calloutPatch): void {
     $p->header(fn (PageContext $c) => new Paragraph(
         'PHASE 2 REPORT   |   CONFIDENTIAL',
-        new StylePatch(fontSizePt: 7.5, color: $muted, spaceAfterPt: 0.0),
+        new StylePatch(fontSizePt: 7.5, color: $muted, spaceAfterPt: 0),
     ));
 
     $p->anchor('summary');
@@ -68,7 +68,7 @@ $doc->page(function ($p) use ($navy, $accent, $muted, $callout, $calloutPatch): 
         . 'this quarter and moved ahead of it: real pagination, automatic table '
         . 'sizing, embedded fonts, vector drawing, charts and interactive forms '
         . 'all landed.',
-        new StylePatch(align: TextAlign::Justify, lineHeight: 1.45, spaceAfterPt: 8.0),
+        new StylePatch(align: TextAlign::Justify, lineHeight: 1.45, spaceAfterPt: 8),
     );
 
     $p->container($callout(
@@ -79,15 +79,15 @@ $doc->page(function ($p) use ($navy, $accent, $muted, $callout, $calloutPatch): 
 
     $p->anchor('throughput');
     $p->heading(2, 'Throughput', new StylePatch(color: $navy));
-    $p->paragraph('Tests and rendered examples, by month:', new StylePatch(spaceAfterPt: 4.0));
+    $p->paragraph('Tests and rendered examples, by month:', new StylePatch(spaceAfterPt: 4));
     $p->chart(Chart::bar(
         [
             Series::of('Tests', [162, 198, 239, 306], $accent),
-            Series::of('Examples', [9, 11, 12, 16], Color::rgb(150, 180, 220)),
+            Series::of('Examples', [9, 11, 12, 16], Color::fromHex('#96b4dc')),
         ],
         ['May', 'Jun', 'Jul', 'Aug'],
-        150.0,
-        52.0,
+        150,
+        52,
         Unit::Mm,
         LegendPosition::Bottom,
     ));
@@ -107,7 +107,7 @@ $doc->page(function ($p) use ($navy, $accent, $muted, $callout, $calloutPatch): 
     $p->heading(2, 'Detail tables', new StylePatch(color: $navy));
     $p->paragraph('A table sizes its columns to content and repeats its header on '
         . 'every page it spans. Numeric columns are right-aligned; the last row is '
-        . 'a total.', new StylePatch(spaceAfterPt: 6.0));
+        . 'a total.', new StylePatch(spaceAfterPt: 6));
 
     $lines = [
         ['Measurer', 41, 1.9],
@@ -124,7 +124,7 @@ $doc->page(function ($p) use ($navy, $accent, $muted, $callout, $calloutPatch): 
         ]),
     ];
     $totalTests = 0;
-    $totalLoc = 0.0;
+    $totalLoc = 0;
     foreach ($lines as [$name, $tests, $loc]) {
         $totalTests += $tests;
         $totalLoc += $loc;
@@ -142,13 +142,13 @@ $doc->page(function ($p) use ($navy, $accent, $muted, $callout, $calloutPatch): 
 
     $p->add(new Table(
         $rows,
-        [ColumnWidth::fraction(1.0), ColumnWidth::fixed(60.0), ColumnWidth::fixed(60.0)],
+        [ColumnWidth::fraction(1), ColumnWidth::fixed(60), ColumnWidth::fixed(60)],
         headerRows: 1,
-        headerBackground: Color::rgb(230, 236, 245),
+        headerBackground: Color::fromHex('#e6ecf5'),
     ));
 
     $p->anchor('appendix');
-    $p->heading(2, 'Appendix', new StylePatch(color: $navy, spaceBeforePt: 16.0));
+    $p->heading(2, 'Appendix', new StylePatch(color: $navy, spaceBeforePt: 16));
     $p->orderedList([
         'Methodology: counts taken from composer test and the examples/ folder.',
         'All figures exclude vendor/ and generated fixtures.',
