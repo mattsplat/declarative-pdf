@@ -21,6 +21,7 @@ class TTFParser
 	public $glyphs;
 	public $isCFF;
 	public $cff;
+	public $cffGlyphNames;
 	public $unitsPerEm;
 	public $xMin, $yMin, $xMax, $yMax;
 	public $postScriptName;
@@ -219,6 +220,57 @@ class TTFParser
 			$this->Error('CFF font collections are not supported');
 		if($this->IsCIDKeyed($topDicts[0]))
 			$this->Error('CID-keyed CFF fonts are not supported (they need a Type0 composite font)');
+		list($strings) = $this->ReadCFFIndex($this->cff, $pos+$this->CFFIndexLength($this->cff, $pos)); // String INDEX
+		$this->cffGlyphNames = $this->ReadCFFGlyphNames($this->ParseCFFDict($topDicts[0]), $strings);
+	}
+
+	function CFFIndexLength($data, $pos)
+	{
+		list(, $end) = $this->ReadCFFIndex($data, $pos);
+		return $end - $pos;
+	}
+
+	function ReadCFFGlyphNames($topDict, $strings)
+	{
+		// Glyph id => the name the font itself gives that glyph. A viewer resolves an
+		// /Encoding /Differences name against these, not against the Adobe glyph list,
+		// so a code-page map's "afii10017" finds nothing in a font that says "uni0410".
+		// Only the font's own strings are returned: the 391 standard names (SID < 391)
+		// are the Adobe names the .map files already use.
+		$offset = isset($topDict[15][0]) ? $topDict[15][0] : 0;
+		if($offset<=2 || !isset($topDict[17][0]))
+			return array(); // a predefined charset: standard names throughout
+		$data = $this->cff;
+		$size = strlen($data);
+		if($topDict[17][0]+2>$size || $offset>=$size)
+			$this->Error('CFF charset is out of range');
+		$numGlyphs = (ord($data[$topDict[17][0]])<<8) + ord($data[$topDict[17][0]+1]); // CharStrings count
+		$format = ord($data[$offset]);
+		if($format>2)
+			$this->Error('Unsupported CFF charset format: '.$format);
+		$pos = $offset + 1;
+		$step = $format==0 ? 2 : ($format==1 ? 3 : 4);
+		$names = array();
+		$gid = 1; // glyph 0 is .notdef and is not listed
+		while($gid<$numGlyphs)
+		{
+			if($pos+$step>$size)
+				$this->Error('CFF charset is truncated');
+			$sid = (ord($data[$pos])<<8) + ord($data[$pos+1]);
+			if($format==0)
+				$left = 0;
+			elseif($format==1)
+				$left = ord($data[$pos+2]);
+			else
+				$left = (ord($data[$pos+2])<<8) + ord($data[$pos+3]);
+			$pos += $step;
+			for($i=0;$i<=$left && $gid<$numGlyphs;$i++,$gid++,$sid++)
+			{
+				if($sid>=391 && isset($strings[$sid-391]))
+					$names[$gid] = $strings[$sid-391];
+			}
+		}
+		return $names;
 	}
 
 	function ReadCFFIndex($data, $pos)
@@ -251,6 +303,16 @@ class TTFParser
 	function IsCIDKeyed($dict)
 	{
 		// A CID-keyed font carries the ROS operator (12 30) in its Top DICT.
+		$operators = $this->ParseCFFDict($dict);
+		return isset($operators[(12<<8)+30]);
+	}
+
+	function ParseCFFDict($dict)
+	{
+		// Operator => its operands. Two-byte operators (12 x) are keyed (12<<8)+x;
+		// a real-number operand is kept as null, nothing here needs its value.
+		$operators = array();
+		$operands = array();
 		$n = strlen($dict);
 		$i = 0;
 		while($i<$n)
@@ -258,20 +320,37 @@ class TTFParser
 			$b = ord($dict[$i]);
 			if($b<=21)
 			{
-				// Operator
 				if($b==12)
 				{
-					if($i+1<$n && ord($dict[$i+1])==30)
-						return true;
+					if($i+1<$n)
+						$operators[(12<<8)+ord($dict[$i+1])] = $operands;
 					$i += 2;
 				}
 				else
+				{
+					$operators[$b] = $operands;
 					$i++;
+				}
+				$operands = array();
 			}
 			elseif($b==28)
+			{
+				if($i+2<$n)
+				{
+					$v = (ord($dict[$i+1])<<8) + ord($dict[$i+2]);
+					$operands[] = $v>=0x8000 ? $v-0x10000 : $v;
+				}
 				$i += 3;
+			}
 			elseif($b==29)
+			{
+				if($i+4<$n)
+				{
+					$v = (ord($dict[$i+1])<<24) + (ord($dict[$i+2])<<16) + (ord($dict[$i+3])<<8) + ord($dict[$i+4]);
+					$operands[] = $v>=0x80000000 ? $v-0x100000000 : $v;
+				}
 				$i += 5;
+			}
 			elseif($b==30)
 			{
 				// Real number: packed nibbles terminated by 0xF
@@ -282,15 +361,26 @@ class TTFParser
 					if((($byte>>4)&0x0F)==0x0F || ($byte&0x0F)==0x0F)
 						break;
 				}
+				$operands[] = null;
 			}
 			elseif($b>=32 && $b<=246)
+			{
+				$operands[] = $b - 139;
 				$i++;
+			}
 			elseif($b>=247 && $b<=254)
+			{
+				if($i+1<$n)
+				{
+					$w = ord($dict[$i+1]);
+					$operands[] = $b<=250 ? ($b-247)*256 + $w + 108 : -($b-251)*256 - $w - 108;
+				}
 				$i += 2;
+			}
 			else
 				$this->Error('Invalid byte in CFF Top DICT: '.$b);
 		}
-		return false;
+		return $operators;
 	}
 
 	function ParseCmap()

@@ -117,6 +117,32 @@ final class MakeFontCffTest extends TestCase
         self::assertFalse($parser->IsCIDKeyed("\x1c\x0c\x1e\x00\x11"), '12 30 inside a 3-byte operand');
     }
 
+    public function test_differences_use_the_names_the_font_gives_its_glyphs(): void
+    {
+        // The cp1251 map calls U+0410 "afii10017"; this font calls it "uni0410",
+        // and a viewer looks the /Differences name up in the font, so the map's
+        // name would draw .notdef.
+        $this->runMakeFont('IBMPlexSans-Regular.otf', 'cp1251');
+        $data = json_decode((string) file_get_contents($this->directory . '/IBMPlexSans-Regular.json'), true, flags: JSON_THROW_ON_ERROR);
+
+        self::assertStringContainsString('/uni0457 /uni0410 /uni0411', $data['diff']);
+        self::assertStringNotContainsString('afii', $data['diff']);
+        self::assertStringContainsString('136 /Euro', $data['diff'], 'a standard CFF name is left as the map has it');
+    }
+
+    public function test_reads_top_dict_operands(): void
+    {
+        require_once dirname(__DIR__, 2) . '/tools/makefont/ttfparser.php';
+        $parser = new \TTFParser(self::fixture('IBMPlexSans-Regular.otf'));
+
+        // 0, 1000 and -1000 in the 1-, 2- and 3-byte forms, then charset (15);
+        // a 5-byte offset, then CharStrings (17).
+        $operators = $parser->ParseCFFDict("\x8b\xfa\x7c\x1c\xfc\x18\x0f\x1d\x00\x01\x00\x00\x11");
+
+        self::assertSame([0, 1000, -1000], $operators[15]);
+        self::assertSame([65536], $operators[17]);
+    }
+
     public function test_the_definition_loads_as_a_cff_font(): void
     {
         $definition = (new FontLoader())->load(self::fixture('IBMPlexSans-Regular.json'));
@@ -149,14 +175,15 @@ final class MakeFontCffTest extends TestCase
         return $this->definition = $data;
     }
 
-    private function runMakeFont(string $fontFile): string
+    private function runMakeFont(string $fontFile, string $encoding = 'cp1252'): string
     {
         return (string) shell_exec(sprintf(
-            'cd %s && %s %s %s cp1252 2>&1',
+            'cd %s && %s %s %s %s 2>&1',
             escapeshellarg($this->directory),
             escapeshellarg(PHP_BINARY),
             escapeshellarg(dirname(__DIR__, 2) . '/tools/makefont/makefont.php'),
             escapeshellarg($fontFile),
+            escapeshellarg($encoding),
         ));
     }
 
