@@ -67,7 +67,8 @@ Windows-1252.
   headers across pages, row and cell splitting, colspans, per-cell alignment
   and background.
 - **Images** — JPEG, PNG (with soft mask), GIF, WebP — from a path, an
-  `http(s)://` URL or a `data:` URI; block or inline.
+  `http(s)://` URL or a `data:` URI; block or inline. See
+  [Untrusted input](#untrusted-input) before passing a URL a user supplied.
 - **Vector drawing** — `Path` with Bézier segments, solid or gradient fills
   (axial and radial `/Shading`), stroke, fill rules, caps and joins; `Clip` to
   an arbitrary path.
@@ -101,6 +102,29 @@ Windows-1252.
 Not yet implemented — see the [roadmap](docs/roadmap.md): CFF font subsetting,
 tagged PDF / PDF-A, XMP metadata, encryption, full document-to-document merge,
 FDF / XFDF, dash arrays.
+
+## Untrusted input
+
+Image and SVG URLs are fetched while the document is laid out, and redirects
+are followed. By default nothing stops a URL — or a redirect from it — reaching
+`localhost`, a private address or a cloud metadata endpoint. If a URL can come
+from a user, turn the guard on:
+
+```php
+use Pdf\Font\FontRepository;
+use Pdf\Render\DocumentRenderer;
+
+$renderer = new DocumentRenderer(FontRepository::withBundledFonts(), publicUrlsOnly: true);
+
+Document::create()->using($renderer)->page(...)->save('out.pdf');
+```
+
+It refuses any host that resolves to a non-public address and checks every
+redirect. It does not defend against DNS rebinding; for hostile input, fetch
+the bytes yourself and pass a `data:` URI. Fetches are capped at 64 MB and
+SVG, PNG and imported-PDF data may only inflate so far, but a large document
+can still use a lot of memory — render untrusted input in a worker with a
+memory limit and a timeout. The PDF importer is meant for PDFs you trust.
 
 ## Development
 
