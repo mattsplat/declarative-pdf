@@ -110,7 +110,12 @@ FDF / XFDF, dash arrays.
 You pass UTF-8, but each font holds at most 256 characters: the text is
 converted to that font's code page. The built-in fonts use Windows-1252, which
 covers Western European languages. **A character the font's code page lacks is
-printed as `?`** — no error is raised.
+printed as `?`** — no error is raised, unless you ask for one:
+
+```php
+$renderer = new DocumentRenderer(FontRepository::withBundledFonts(), strictEncoding: true);
+// FontException: The character "中" (U+4E2D) is not in the font's cp1252 encoding.
+```
 
 - Central European, Cyrillic, Greek, Turkish and other single-byte scripts work
   with an embedded font built for the matching code page (`makefont.php

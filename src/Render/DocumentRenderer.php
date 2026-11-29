@@ -48,6 +48,11 @@ final class DocumentRenderer
          * non-public address. Turn it on whenever a URL can come from a user.
          */
         private readonly bool $publicUrlsOnly = false,
+        /**
+         * Raise a {@see \Pdf\Exception\FontException} for a character the
+         * resolved font's encoding lacks, instead of printing it as `?`.
+         */
+        private readonly bool $strictEncoding = false,
     ) {
     }
 
@@ -74,13 +79,15 @@ final class DocumentRenderer
 
     public function render(Document $document): string
     {
-        $measurer = $this->newMeasurer($document->stylesheet);
-        $fonts = $measurer->fonts();
-        $paginator = new Paginator($measurer);
+        return Encoding::strictly($this->strictEncoding, function () use ($document): string {
+            $measurer = $this->newMeasurer($document->stylesheet);
+            $fonts = $measurer->fonts();
+            $paginator = new Paginator($measurer);
 
-        $pages = $paginator->paginate($document);
+            $pages = $paginator->paginate($document);
 
-        return $this->serialise($document, $pages, $fonts, $measurer);
+            return $this->serialise($document, $pages, $fonts, $measurer);
+        });
     }
 
     /**
