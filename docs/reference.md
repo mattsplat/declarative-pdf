@@ -93,9 +93,9 @@ sheet, centred on the whole page and rotated; `opacity` below 1 emits an
 
 | method | node produced |
 |---|---|
-| `heading(int $level 1-6, string\|InlineSequence, StylePatch = new)` | `Heading` |
-| `paragraph(string\|InlineSequence, StylePatch = new)` | `Paragraph` |
-| `html(string, StylePatch = new)` | `Paragraph` from inline HTML |
+| `heading(int $level 1-6, string\|InlineSequence, StylePatch = new, ...$style)` | `Heading` |
+| `paragraph(string\|InlineSequence, StylePatch = new, ...$style)` | `Paragraph` |
+| `html(string, StylePatch = new, ...$style)` | `Paragraph` from inline HTML |
 | `spacer(float $height, Unit = Mm)` | `Spacer` |
 | `rule(float $thicknessPt = 0.5, ?Color = null)` | `Rule` |
 | `path(Path)` | `Path` — vector linework; see [`Pdf\Node\Path`](#pdfnodepath) |

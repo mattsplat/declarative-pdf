@@ -7,6 +7,7 @@ namespace Pdf\Tests\Functional;
 use Pdf\Color\Color;
 use Pdf\Document;
 use Pdf\Node\Watermark;
+use Pdf\Style\StylePatch;
 use Pdf\Style\TextAlign;
 use Pdf\Tests\Support\Pdf;
 use PHPUnit\Framework\TestCase;
@@ -24,6 +25,41 @@ final class PageHelpersTest extends TestCase
         $text = Pdf::contentText($pdf);
         self::assertStringContainsString('(1 of 2) Tj', $text);
         self::assertStringContainsString('(2 of 2) Tj', $text);
+    }
+
+    public function test_named_style_arguments_render_the_same_as_a_patch(): void
+    {
+        $render = static fn (\Closure $page): string => Document::create()
+            ->using(Pdf::deterministicRenderer())->page($page)->toString();
+
+        $patch = new StylePatch(bold: true, align: TextAlign::Right, fontSizePt: 14);
+
+        self::assertSame(
+            $render(fn ($p) => $p->heading(2, 'Total', $patch)->paragraph('Due', $patch)->html('<i>now</i>', $patch)),
+            $render(fn ($p) => $p
+                ->heading(2, 'Total', bold: true, align: TextAlign::Right, fontSizePt: 14)
+                ->paragraph('Due', bold: true, align: TextAlign::Right, fontSizePt: 14)
+                ->html('<i>now</i>', bold: true, align: TextAlign::Right, fontSizePt: 14)),
+        );
+    }
+
+    public function test_named_style_arguments_are_laid_over_a_patch(): void
+    {
+        $render = static fn (\Closure $page): string => Document::create()
+            ->using(Pdf::deterministicRenderer())->page($page)->toString();
+
+        self::assertSame(
+            $render(fn ($p) => $p->paragraph('x', new StylePatch(bold: true, fontSizePt: 20))),
+            $render(fn ($p) => $p->paragraph('x', new StylePatch(bold: true, fontSizePt: 9), fontSizePt: 20)),
+        );
+    }
+
+    public function test_an_unknown_style_name_fails_loud(): void
+    {
+        $this->expectException(\Error::class);
+        $this->expectExceptionMessage('Unknown named parameter $colour');
+
+        Document::create()->page(fn ($p) => $p->paragraph('x', colour: Color::black()))->toString();
     }
 
     public function test_document_level_page_numbers_apply_to_every_page(): void

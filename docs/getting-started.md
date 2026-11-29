@@ -73,19 +73,26 @@ return response($document->toString(), 200, [
 
 ## Styling
 
-Every block takes an optional `StylePatch` — a sparse set of overrides; anything
+`heading()`, `paragraph()` and `html()` take style overrides by name; anything
 left out is inherited from the parent.
 
 ```php
 use Pdf\Color\Color;
+
+$p->paragraph('Warning', bold: true, color: Color::fromHex('#b41e1e'), fontSizePt: 14);
+```
+
+The names are the fields of `StylePatch` — a sparse set of overrides. Every
+block also accepts one as an object, which is the way to reuse a style or to
+style a block that has no named form (a list, a container, a table cell):
+
+```php
 use Pdf\Style\StylePatch;
 
-$p->paragraph('Warning', new StylePatch(
-    bold: true,
-    color: Color::fromHex('#b41e1e'),
-    fontSizePt: 14,
-    spaceAfterPt: 12,
-));
+$warning = new StylePatch(bold: true, color: Color::fromHex('#b41e1e'), spaceAfterPt: 12);
+
+$p->paragraph('Check the totals.', $warning);
+$p->bulletList(['Row 4', 'Row 9'], $warning);
 ```
 
 Document-wide defaults: `->baseStyle(Style)`. Per-node-type rules:

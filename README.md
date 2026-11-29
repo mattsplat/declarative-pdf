@@ -14,7 +14,6 @@ Zero runtime dependencies beyond `ext-zlib`, `ext-mbstring` and `ext-dom`.
 
 ```php
 use Pdf\Document;
-use Pdf\Style\StylePatch;
 use Pdf\Style\TextAlign;
 
 Document::create()
@@ -22,7 +21,7 @@ Document::create()
     ->page(fn ($p) => $p
         ->heading(1, 'Overview')
         ->paragraph('A paragraph that wraps automatically across lines.')
-        ->paragraph('Justified body text.', new StylePatch(align: TextAlign::Justify)))
+        ->paragraph('Justified body text.', align: TextAlign::Justify))
     ->save('out.pdf');
 ```
 
