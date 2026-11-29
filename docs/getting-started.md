@@ -28,6 +28,28 @@ repeats table headers for you. Type the closure parameter as `PageBuilder` and
 your editor will complete every block it can add. The examples below leave the
 type off for brevity.
 
+## A `page()` is not one sheet
+
+`page()` adds a run of content that shares one page setup — size, margins,
+header, footer. The content flows onto as many sheets as it needs, so a
+fifty-page report is usually a single `page()` call.
+
+```php
+Document::create()
+    ->page(function ($p) use ($chapters) {
+        foreach ($chapters as $chapter) {
+            $p->heading(1, $chapter->title);
+            $p->paragraph($chapter->body);
+            $p->pageBreak();              // next chapter starts on a new sheet
+        }
+    })
+    ->page(fn ($p) => $p->landscape()->heading(1, 'Appendix'))   // different setup
+    ->save('report.pdf');
+```
+
+Call `page()` again only when the setup changes; use `pageBreak()` to start a
+new sheet within the same run.
+
 ## Output
 
 End the chain with one of:
