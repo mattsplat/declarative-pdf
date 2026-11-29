@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pdf\Builder;
 
 use Pdf\Color\Color;
+use Pdf\Exception\PdfException;
 use Pdf\Geometry\BoxAlign;
 use Pdf\Geometry\Edges;
 use Pdf\Geometry\Fit;
@@ -220,20 +221,55 @@ final class PageBuilder
         return $this;
     }
 
-    public function heading(int $level, InlineSequence|string $content, StylePatch $patch = new StylePatch()): self
-    {
-        return $this->add(new Heading($level, $content, $patch));
+    /**
+     * `$style` takes any {@see StylePatch} field by name, so a one-off override
+     * needs no patch object: `$p->heading(1, 'Total', color: $navy)`.
+     */
+    public function heading(
+        int $level,
+        InlineSequence|string $content,
+        StylePatch $patch = new StylePatch(),
+        mixed ...$style,
+    ): self {
+        return $this->add(new Heading($level, $content, self::styled($patch, $style)));
     }
 
-    public function paragraph(InlineSequence|string $content, StylePatch $patch = new StylePatch()): self
-    {
-        return $this->add(new Paragraph($content, $patch));
+    /** `$style` takes any {@see StylePatch} field by name: `$p->paragraph('Total', bold: true)`. */
+    public function paragraph(
+        InlineSequence|string $content,
+        StylePatch $patch = new StylePatch(),
+        mixed ...$style,
+    ): self {
+        return $this->add(new Paragraph($content, self::styled($patch, $style)));
     }
 
-    /** A paragraph whose content is a small subset of inline HTML. */
-    public function html(string $html, StylePatch $patch = new StylePatch()): self
+    /**
+     * A paragraph whose content is a small subset of inline HTML. `$style`
+     * takes any {@see StylePatch} field by name, as {@see self::paragraph()}.
+     */
+    public function html(string $html, StylePatch $patch = new StylePatch(), mixed ...$style): self
     {
-        return $this->add(new Paragraph(Html::toInline($html), $patch));
+        return $this->add(new Paragraph(Html::toInline($html), self::styled($patch, $style)));
+    }
+
+    /**
+     * `$patch` with the named `$style` arguments laid over it. An unknown name
+     * fails as any unknown named argument does.
+     *
+     * @param array<array-key, mixed> $style
+     */
+    private static function styled(StylePatch $patch, array $style): StylePatch
+    {
+        if ($style === []) {
+            return $patch;
+        }
+        if (array_is_list($style)) {
+            throw new PdfException('Style overrides must be named, e.g. bold: true.');
+        }
+
+        $set = array_filter(get_object_vars($patch), static fn (mixed $value): bool => $value !== null);
+
+        return new StylePatch(...array_merge($set, $style));
     }
 
     public function spacer(float $height, Unit $unit = Unit::Mm): self

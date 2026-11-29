@@ -71,7 +71,14 @@ final class DocumentBuilder
         return $this;
     }
 
-    /** @param callable(PageBuilder): mixed $configure */
+    /**
+     * Add a run of content with one page setup (size, margins, header, footer).
+     * It is not a single sheet: the content flows onto as many sheets as it
+     * needs. Call `page()` again only to start a new sheet with its own setup;
+     * `PageBuilder::pageBreak()` starts a new sheet within the same run.
+     *
+     * @param callable(PageBuilder): mixed $configure
+     */
     public function page(callable $configure): self
     {
         $this->pageSources[] = $configure;

@@ -91,6 +91,21 @@ final class ImageDecoderTest extends TestCase
         self::assertSame($factory->fromPath($uri), $factory->fromPath($uri));
     }
 
+    public function test_a_png_whose_data_inflates_past_its_declared_size_is_rejected(): void
+    {
+        // A 1x1 RGBA header (5 bytes of pixel data) over 20 MB of IDAT.
+        $ihdr = pack('NN', 1, 1) . "\x08\x06\x00\x00\x00";
+        $idat = (string) gzcompress(str_repeat("\x00", 20 * 1024 * 1024));
+        $png = "\x89PNG\r\n\x1a\n"
+            . pack('N', 13) . 'IHDR' . $ihdr . "\x00\x00\x00\x00"
+            . pack('N', strlen($idat)) . 'IDAT' . $idat . "\x00\x00\x00\x00"
+            . pack('N', 0) . 'IEND' . "\x00\x00\x00\x00";
+
+        $this->expectException(ImageException::class);
+        $this->expectExceptionMessage('Cannot inflate PNG image data');
+        (new ImageFactory())->fromBytes($png, 'png', 'bomb');
+    }
+
     public function test_rejects_a_malformed_data_uri(): void
     {
         $this->expectException(ImageException::class);

@@ -29,6 +29,8 @@ final class ImageFactory
         private readonly PngDecoder $png = new PngDecoder(),
         private readonly GifDecoder $gif = new GifDecoder(),
         private readonly WebpDecoder $webp = new WebpDecoder(),
+        /** Refuse a URL, or a redirect, that resolves to a non-public address. */
+        private readonly bool $publicUrlsOnly = false,
     ) {
     }
 
@@ -145,7 +147,7 @@ final class ImageFactory
     private function fetch(string $url): string
     {
         try {
-            return RemoteBytes::fetch($url, 'image/*');
+            return RemoteBytes::fetch($url, 'image/*', $this->publicUrlsOnly);
         } catch (PdfException $exception) {
             throw new ImageException($exception->getMessage(), 0, $exception);
         }

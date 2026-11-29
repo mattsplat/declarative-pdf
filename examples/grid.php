@@ -48,7 +48,7 @@ Document::create()
             [0.4, 5.4, 7, 3.2, 'OPEN PLAN'], [7.4, 5.6, 4.2, 3, 'PLANT']] as [$x, $y, $w, $h, $label]) {
             $p->place($x, $y, $w, $h, [Path::rectangle($w, $h, $wall, Unit::In)], shrink: ShrinkMode::None);
             $p->place($x + 0.2, $y + 0.2, $w - 0.4, 0.35, [
-                new Paragraph($label, new StylePatch(bold: true, fontSizePt: 11.0, spaceAfterPt: 0.0)),
+                new Paragraph($label, new StylePatch(bold: true, fontSizePt: 11, spaceAfterPt: 0)),
             ], shrink: ShrinkMode::None);
         }
     })
@@ -70,14 +70,14 @@ Document::create()
         // Banner: a title, underlined across the full writable width.
         $b = $banner->rect();
         $p->place($b->x, $b->y, $b->width, $b->height, [
-            new Paragraph('RIVERSIDE LABS — LEVEL 2 FIT-OUT', new StylePatch(bold: true, fontSizePt: 18.0)),
+            new Paragraph('RIVERSIDE LABS — LEVEL 2 FIT-OUT', new StylePatch(bold: true, fontSizePt: 18)),
             new Paragraph('General arrangement · 1:100 · issued for coordination',
-                new StylePatch(fontSizePt: 9.0, color: Color::gray(90), spaceAfterPt: 0.0)),
+                new StylePatch(fontSizePt: 9, color: Color::gray(90), spaceAfterPt: 0)),
         ]);
-        $p->hline($b->x, $b->bottom() + 7.0, $b->width, Border::uniform(1.0, $rule));
+        $p->hline($b->x, $b->bottom() + 7, $b->width, Border::uniform(1, $rule));
 
         // Seam between the main column and the sidebar.
-        $seamX = $main->rect()->right() + 7.0;
+        $seamX = $main->rect()->right() + 7;
         $p->vline($seamX, $body->rect()->y, $body->rect()->height, Border::uniform(0.5, $rule));
 
         Panel::in($drawingCell->rect())
@@ -86,25 +86,25 @@ Document::create()
             ->drawOn($p);
 
         Panel::in($notesCell->rect())
-            ->inset(10.0)
+            ->inset(10)
             ->containing([
-                new Paragraph('NOTES', new StylePatch(bold: true, fontSizePt: 10.0)),
+                new Paragraph('NOTES', new StylePatch(bold: true, fontSizePt: 10)),
                 new Paragraph('1. Do not scale from this drawing.', new StylePatch(fontSizePt: 8.5)),
                 new Paragraph('2. Verify all dimensions on site.', new StylePatch(fontSizePt: 8.5)),
                 new Paragraph('3. Services coordination to M&E package.',
-                    new StylePatch(fontSizePt: 8.5, spaceAfterPt: 0.0)),
+                    new StylePatch(fontSizePt: 8.5, spaceAfterPt: 0)),
             ])
             ->drawOn($p);
 
         Panel::in($sidebar->rect())
-            ->inset(10.0)
+            ->inset(10)
             ->framed(Border::uniform(0.75, $rule))
             ->containing([
-                new Paragraph('DRAWING REGISTER', new StylePatch(bold: true, fontSizePt: 10.0)),
+                new Paragraph('DRAWING REGISTER', new StylePatch(bold: true, fontSizePt: 10)),
                 new Paragraph('A-200  Demolition plan', new StylePatch(fontSizePt: 8.5)),
                 new Paragraph('A-201  General arrangement', new StylePatch(fontSizePt: 8.5)),
                 new Paragraph('A-202  Reflected ceiling plan', new StylePatch(fontSizePt: 8.5)),
-                new Paragraph('A-203  Finishes plan', new StylePatch(fontSizePt: 8.5, spaceAfterPt: 0.0)),
+                new Paragraph('A-203  Finishes plan', new StylePatch(fontSizePt: 8.5, spaceAfterPt: 0)),
             ])
             ->drawOn($p);
     })

@@ -11,6 +11,9 @@ use Pdf\Exception\PdfException;
  */
 final class PdfStream
 {
+    /** One stream of a real PDF never inflates to this; a deflate bomb does. */
+    private const MAX_INFLATED_BYTES = 256 * 1024 * 1024;
+
     private ?string $decoded = null;
 
     /** @param array<string, mixed> $dict */
@@ -181,15 +184,15 @@ final class PdfStream
 
     private static function inflate(string $data): string
     {
-        $out = @gzuncompress($data);
+        $out = @gzuncompress($data, self::MAX_INFLATED_BYTES);
         if ($out === false) {
-            $out = @gzinflate($data);
+            $out = @gzinflate($data, self::MAX_INFLATED_BYTES);
         }
         if ($out === false) {
-            $out = @gzinflate(substr($data, 2)); // skip a stray zlib header
+            $out = @gzinflate(substr($data, 2), self::MAX_INFLATED_BYTES); // skip a stray zlib header
         }
         if ($out === false) {
-            throw new PdfException('Failed to inflate an imported stream.');
+            throw new PdfException('Failed to inflate an imported stream (corrupt, or over 256 MB inflated).');
         }
 
         return $out;

@@ -118,10 +118,10 @@ $nameplate = nameplate_source();
 // Straight from DetailBuilderService: ppi 72, margin 0.25in, Letter landscape,
 // a 75/25 × 80/20 grid of the writable area.
 
-const PPI    = 72.0;
+const PPI    = 72;
 const MARGIN = PPI * 0.25;              // 18
-const PW     = 792.0;
-const PH     = 612.0;
+const PW     = 792;
+const PH     = 612;
 
 const WRITABLE_W = PW - MARGIN * 2;     // 756
 const WRITABLE_H = PH - MARGIN * 2;     // 576
@@ -136,7 +136,7 @@ const RIGHT_X   = MARGIN + LEFT_W;      // 585   left edge of the right column
 const BOTTOM_Y  = MARGIN + WRITABLE_H;  // 594   bottom border
 
 const BAR_H            = LOWER_H * 0.20;   // 23.04  black "DETAIL" bar
-const DETAIL_L_MARGIN  = 10.0;            // text inset inside the title block
+const DETAIL_L_MARGIN  = 10;            // text inset inside the title block
 
 $white = Color::white();
 $ink   = Color::black();
@@ -175,9 +175,9 @@ Document::create()
         $p->size(PageSize::letter())->landscape()->units(Unit::Pt)->margin(0);
 
         // --- the border grid (five 1pt rectangles in the original) ------
-        $p->frame(MARGIN, MARGIN, WRITABLE_W, WRITABLE_H, Border::uniform(1.0, $ink));
-        $p->frame(DIVIDER_X, MARGIN, 1.0, WRITABLE_H, background: $ink);   // vertical
-        $p->frame(MARGIN, RULE_Y, WRITABLE_W, 1.0, background: $ink);      // horizontal
+        $p->frame(MARGIN, MARGIN, WRITABLE_W, WRITABLE_H, Border::uniform(1, $ink));
+        $p->frame(DIVIDER_X, MARGIN, 1, WRITABLE_H, background: $ink);   // vertical
+        $p->frame(MARGIN, RULE_Y, WRITABLE_W, 1, background: $ink);      // horizontal
 
         // --- quote code, in the strip above the right column -----------
         if (!empty($detail['quoteCode'])) {
@@ -211,7 +211,7 @@ Document::create()
                     new Paragraph($text, new StylePatch(
                         fontSizePt: 8,
                         lineHeight: 1.25,
-                        spaceAfterPt: 0.0,
+                        spaceAfterPt: 0,
                     )),
                 ]),
             ]);
@@ -227,8 +227,8 @@ Document::create()
                     // 17pt symbol column in the original; a touch wider here so
                     // the two-letter code never wraps.
                     [ColumnWidth::fixed(22), ColumnWidth::auto()],
-                    borderWidthPt: 0.0,
-                    cellPaddingPt: new Edges(9.0, 4.0, 9.0, 0.0),
+                    borderWidthPt: 0,
+                    cellPaddingPt: new Edges(9, 4, 9, 0),
                 ),
             ],
         );
@@ -283,13 +283,13 @@ Document::create()
         $termWidth = 8.5 * max(array_map(
             static fn (array $d): int => mb_strlen($d['title']),
             $descriptions,
-        )) + 10.0;
+        )) + 10;
         $descRows = [];
         foreach ($descriptions as $d) {
             $descRows[] = new TableRow([
                 new TableCell($d['title'], patch: new StylePatch(bold: true, fontSizePt: 11)),
                 new TableCell([
-                    new Paragraph($d['text'], new StylePatch(fontSizePt: 9, lineHeight: 1.25, spaceAfterPt: 5.0)),
+                    new Paragraph($d['text'], new StylePatch(fontSizePt: 9, lineHeight: 1.25, spaceAfterPt: 5)),
                 ]),
             ]);
         }
@@ -297,8 +297,8 @@ Document::create()
             new Table(
                 $descRows,
                 [ColumnWidth::fixed($termWidth), ColumnWidth::auto()],
-                borderWidthPt: 0.0,
-                cellPaddingPt: new Edges(0.0, 4.0, 3.0, 0.0),
+                borderWidthPt: 0,
+                cellPaddingPt: new Edges(0, 4, 3, 0),
             ),
         ]);
 

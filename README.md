@@ -14,7 +14,6 @@ Zero runtime dependencies beyond `ext-zlib`, `ext-mbstring` and `ext-dom`.
 
 ```php
 use Pdf\Document;
-use Pdf\Style\StylePatch;
 use Pdf\Style\TextAlign;
 
 Document::create()
@@ -22,21 +21,22 @@ Document::create()
     ->page(fn ($p) => $p
         ->heading(1, 'Overview')
         ->paragraph('A paragraph that wraps automatically across lines.')
-        ->paragraph('Justified body text.', new StylePatch(align: TextAlign::Justify)))
+        ->paragraph('Justified body text.', align: TextAlign::Justify))
     ->save('out.pdf');
 ```
 
 The immutable `Pdf\Node\*` tree is public too, for when you want to build or
-transform it directly — see [Getting started](docs/getting-started.md).
+transform it directly — see [Architecture](docs/architecture.md#building-the-tree-directly).
 
 ## Gallery
 
 Rendered by the scripts in [`examples/`](examples/) — `php examples/<name>.php`.
+Start with [`hello.php`](examples/hello.php), the smallest one.
 
 | | | |
 |---|---|---|
-| [![hello](docs/images/hello.png)](examples/hello.php) | [![styled](docs/images/styled.png)](examples/styled.php) | [![chart](docs/images/chart.png)](examples/chart.php) |
-| **hello** — the model in one page | **styled** — a house style via stylesheet | **chart** — bar / line / pie / sparkline |
+| [![intro](docs/images/intro.png)](examples/intro.php) | [![styled](docs/images/styled.png)](examples/styled.php) | [![chart](docs/images/chart.png)](examples/chart.php) |
+| **intro** — the model in one page | **styled** — a house style via stylesheet | **chart** — bar / line / pie / sparkline |
 | [![form](docs/images/form.png)](examples/form.php) | [![shapes](docs/images/shapes.png)](examples/shapes.php) | [![sheet](docs/images/sheet.png)](examples/sheet.php) |
 | **form** — AcroForm fields, self-drawn | **shapes** — gradients + path clipping | **sheet** — ARCH D, absolute layout |
 
@@ -56,7 +56,9 @@ Windows-1252.
 - **Layout engine** — greedy line breaking with justification, box-model
   pagination (split / keep-together / keep-with-next / widow–orphan), explicit
   page breaks, header and footer closures with a real total page count.
-- **Text** — UTF-8 in, transcoded per font; inline bold / italic / underline /
+- **Text** — UTF-8 in, transcoded to each font's single-byte code page (so one
+  font covers one script — see [Character coverage](#character-coverage));
+  inline bold / italic / underline /
   strike / super- and subscript / links / hard breaks / inline images; inline
   HTML (`b i u s sup sub a br`).
 - **Style** — inheritance, per-node-type stylesheet rules, named class rules,
@@ -67,7 +69,8 @@ Windows-1252.
   headers across pages, row and cell splitting, colspans, per-cell alignment
   and background.
 - **Images** — JPEG, PNG (with soft mask), GIF, WebP — from a path, an
-  `http(s)://` URL or a `data:` URI; block or inline.
+  `http(s)://` URL or a `data:` URI; block or inline. See
+  [Untrusted input](#untrusted-input) before passing a URL a user supplied.
 - **Vector drawing** — `Path` with Bézier segments, solid or gradient fills
   (axial and radial `/Shading`), stroke, fill rules, caps and joins; `Clip` to
   an arbitrary path.
@@ -89,18 +92,60 @@ Windows-1252.
 
 | | |
 |---|---|
-| [Getting started](docs/getting-started.md) | install, first document, output destinations, determinism |
+| [Getting started](docs/getting-started.md) | install, first document, output destinations, styling, units |
 | [Cookbook](docs/cookbook.md) | task-oriented recipes for every feature |
 | [API reference](docs/reference.md) | every builder method, node, style option, enum |
 | [Architecture](docs/architecture.md) | the pipeline, the box model, what was ported |
 | [Roadmap](docs/roadmap.md) | what is planned, sized and prioritised |
 | [FPDF vs. declarative](docs/fpdf-vs-declarative.md) | the seven FPDF tutorials, side by side |
-| [Comparison](docs/comparison.md) | vs. FPDF / TCPDF / tc-lib-pdf / PDFBlocks — feature matrix, trade-offs |
+| [Comparison](docs/comparison.md) | vs. FPDF / TCPDF / tc-lib-pdf / dompdf / PDFBlocks — feature matrix, trade-offs |
 | [Interactive forms](docs/forms.md) | AcroForm fields and the JavaScript caveat |
 
 Not yet implemented — see the [roadmap](docs/roadmap.md): CFF font subsetting,
 tagged PDF / PDF-A, XMP metadata, encryption, full document-to-document merge,
 FDF / XFDF, dash arrays.
+
+## Character coverage
+
+You pass UTF-8, but each font holds at most 256 characters: the text is
+converted to that font's code page. The built-in fonts use Windows-1252, which
+covers Western European languages. **A character the font's code page lacks is
+printed as `?`** — no error is raised, unless you ask for one:
+
+```php
+$renderer = new DocumentRenderer(FontRepository::withBundledFonts(), strictEncoding: true);
+// FontException: The character "中" (U+4E2D) is not in the font's cp1252 encoding.
+```
+
+- Central European, Cyrillic, Greek, Turkish and other single-byte scripts work
+  with an embedded font built for the matching code page (`makefont.php
+  MyFont.ttf cp1250`, `cp1251`, …) and `ext-iconv` — see the
+  [cookbook](docs/cookbook.md#text-beyond-western-european).
+- Chinese, Japanese, Korean, Arabic, Hebrew, Indic scripts and emoji are not
+  supported yet — see the [roadmap](docs/roadmap.md).
+
+## Untrusted input
+
+Image and SVG URLs are fetched while the document is laid out, and redirects
+are followed. By default nothing stops a URL — or a redirect from it — reaching
+`localhost`, a private address or a cloud metadata endpoint. If a URL can come
+from a user, turn the guard on:
+
+```php
+use Pdf\Font\FontRepository;
+use Pdf\Render\DocumentRenderer;
+
+$renderer = new DocumentRenderer(FontRepository::withBundledFonts(), publicUrlsOnly: true);
+
+Document::create()->using($renderer)->page(...)->save('out.pdf');
+```
+
+It refuses any host that resolves to a non-public address and checks every
+redirect. It does not defend against DNS rebinding; for hostile input, fetch
+the bytes yourself and pass a `data:` URI. Fetches are capped at 64 MB and
+SVG, PNG and imported-PDF data may only inflate so far, but a large document
+can still use a lot of memory — render untrusted input in a worker with a
+memory limit and a timeout. The PDF importer is meant for PDFs you trust.
 
 ## Development
 

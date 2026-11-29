@@ -23,8 +23,8 @@ use Pdf\Text\Html;
  * it does not recognise is passed through as literal text.
  */
 
-$ink = Color::rgb(20, 30, 40);
-$code = new StylePatch(fontFamily: 'Courier', fontSizePt: 9.5, color: Color::rgb(150, 40, 90));
+$ink = Color::fromHex('#141e28');
+$code = new StylePatch(fontFamily: 'Courier', fontSizePt: 9.5, color: Color::fromHex('#96285a'));
 
 $prose = <<<'HTML'
 You can set text <b>bold</b>, <i>italic</i>, <u>underlined</u> or
@@ -41,13 +41,13 @@ Document::create()
         $p->heading(1, 'Inline HTML', new StylePatch(color: $ink));
 
         $p->heading(3, 'A paragraph of marked-up prose');
-        $p->html($prose, new StylePatch(lineHeight: 1.5, spaceAfterPt: 12.0));
+        $p->html($prose, new StylePatch(lineHeight: 1.5, spaceAfterPt: 12));
 
         $p->heading(3, 'The same, built with Html::toInline()');
         $p->add(new Paragraph(
             Html::toInline('Programmatic: <b>a <i>nested</i></b> run, an '
                 . '<a href="#tags">internal link</a>, and a hard break.<br>Second line.'),
-            new StylePatch(lineHeight: 1.5, spaceAfterPt: 14.0),
+            new StylePatch(lineHeight: 1.5, spaceAfterPt: 14),
         ));
 
         $p->anchor('tags');
@@ -66,9 +66,9 @@ Document::create()
                 new TableRow([new TableCell('<a href>', patch: $code), new TableCell(Html::toInline('<a href="https://example.com">a link</a>'))]),
                 new TableRow([new TableCell('<br>', patch: $code), new TableCell('an explicit line break')]),
             ],
-            [ColumnWidth::fixed(110.0), ColumnWidth::fraction(1.0)],
+            [ColumnWidth::fixed(110), ColumnWidth::fraction(1)],
             headerRows: 1,
-            headerBackground: Color::rgb(236, 240, 246),
+            headerBackground: Color::fromHex('#ecf0f6'),
         ));
 
         $p->rule(0.5, Color::gray(210));
@@ -76,7 +76,7 @@ Document::create()
             'Whitespace is collapsed, attributes on known tags are ignored, and '
             . 'the parser never emits block structure — for headings, lists and '
             . 'tables you compose nodes, as this page does.',
-            new StylePatch(fontSizePt: 9.0, color: Color::gray(115), spaceBeforePt: 6.0),
+            new StylePatch(fontSizePt: 9, color: Color::gray(115), spaceBeforePt: 6),
         );
     })
     ->save(__DIR__ . '/html.pdf');

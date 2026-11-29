@@ -1,11 +1,12 @@
-# declarative-pdf vs. FPDF, TCPDF, tc-lib-pdf, PDFBlocks
+# declarative-pdf vs. FPDF, TCPDF, tc-lib-pdf, dompdf, PDFBlocks
 
 An honest read on where this library sits. Short version: it competes on the
 **layout engine**, not on PDF-feature coverage — and for anything that needs
-signatures, forms, encryption, CMYK or CJK, the others win today.
+digital signatures, encryption, CMYK, barcodes or CJK, the others win today.
 
 The PHP libraries (FPDF / TCPDF / tc-lib-pdf) are the direct lineage.
-[PDFBlocks](#pdfblocks-swift) is covered separately at the end — it's the same
+[dompdf](#dompdf-html--pdf) is what most Laravel projects reach for first, and
+is covered on its own because it is a different kind of tool. [PDFBlocks](#pdfblocks-swift) is covered separately at the end — it's the same
 *idea* (declarative tree → layout engine → PDF) in a different ecosystem.
 
 ## What each one is
@@ -15,7 +16,7 @@ The PHP libraries (FPDF / TCPDF / tc-lib-pdf) are the direct lineage.
 | **FPDF 1.9** | imperative cursor (`AddPage`/`SetFont`/`Cell`/`MultiCell`/`Ln`); you do the layout math | one ~2k-line untyped class | 0 | permissive | ~20 yr |
 | **TCPDF** | imperative + an HTML/CSS renderer (`writeHTML`) | one ~27k-line class | 0 | LGPL-2.1 | ~15 yr |
 | **tc-lib-pdf** | imperative drawing API (`getPage()`, `addTextCell()`); you compute positions | ~15 composer packages | several | LGPL-3 | ~8 yr |
-| **declarative-pdf** | immutable node tree → `measure → paginate → render → serialise`; the engine places everything | ~135 files, one package | 0 (`zlib` + `mbstring`) | MIT | months |
+| **declarative-pdf** | immutable node tree → `measure → paginate → render → serialise`; the engine places everything | ~230 files, one package | 0 (`zlib` + `mbstring` + `dom`) | MIT | months |
 
 ## Feature matrix
 
@@ -29,15 +30,17 @@ The PHP libraries (FPDF / TCPDF / tc-lib-pdf) are the direct lineage.
 | Multi-column flow | `AcceptPageBreak` hack | columns | manual | `Columns` block |
 | Core-14 fonts | ✓ | ✓ | ✓ | ✓ |
 | Embed TrueType | via `makefont` | ✓ | ✓ (loads `.ttf` directly) | via `makefont` |
-| Font subsetting | ✗ | ✓ | ✓ | ✗ (whole `glyf`) |
-| OTF / CFF, CID, CJK, RTL / bidi | ✗ | ✓ | ✓ | ✗ *(OTF in progress)* |
-| Numeric font weights | ✗ | ✗ | ✓ | ✗ *(in progress)* |
-| Vector drawing (paths / béziers / arcs) | lines + rects | ✓ | ✓ | ✗ |
+| Font subsetting | ✗ | ✓ | ✓ | TrueType ✓; CFF embedded whole |
+| OTF / CFF outlines | ✗ | ✓ | ✓ | ✓ |
+| CID fonts, CJK, RTL / bidi | ✗ | ✓ | ✓ | ✗ (one single-byte code page per font) |
+| Numeric font weights | ✗ | ✗ | ✓ | ✓ |
+| Vector drawing (paths / béziers / gradients / clipping) | lines + rects | ✓ | ✓ | ✓ (no dash arrays, rotation or opacity) |
+| Charts | ✗ | ✗ | ✗ | bar / line / pie / sparkline |
 | CMYK / spot / ICC colour | ✗ | ✓ | ✓ | ✗ (RGB + gray) |
 | Images (JPEG/PNG/GIF/WebP), soft masks | JPEG/PNG/GIF | ✓ | ✓ | ✓ (+ URL / `data:` sources) |
 | Internal + external links | manual | ✓ | ✓ | ✓ |
-| Bookmarks / outlines | ✓ | ✓ | ✓ | ✗ |
-| AcroForms / JavaScript | ✗ | ✓ | partial | ✗ |
+| Bookmarks / outlines | ✓ | ✓ | ✓ | ✓ |
+| AcroForms / JavaScript | ✗ | ✓ | partial | ✓ (self-drawn appearances; JS opt-in) |
 | Digital signatures | ✗ | ✓ | ✓ | ✗ |
 | Encryption (RC4 / AES) | ✗ | ✓ | ✓ | ✗ |
 | Barcodes (1D / 2D) | script | ✓ | ✓ | ✗ |
@@ -67,13 +70,14 @@ The PHP libraries (FPDF / TCPDF / tc-lib-pdf) are the direct lineage.
 
 ## Where it loses
 
-- **Feature breadth is a chasm.** No forms, JS, signatures, encryption,
-  bookmarks, barcodes, CMYK, vector drawing, tagged PDF, subsetting, CJK/RTL.
-  TCPDF has all of it today.
-- **It inherited FPDF's font model** — WinAnsi, 256 glyphs, the offline
-  `makefont` `.json` step. That model is exactly what blocks OTF, subsetting,
-  CID and proper Unicode. tc-lib-pdf-font subsets straight from a `.ttf` with no
-  build step.
+- **Feature breadth is still behind.** No digital signatures, encryption,
+  barcodes, CMYK, tagged PDF / PDF-A, CFF subsetting or CJK/RTL. TCPDF has all
+  of it today.
+- **It inherited FPDF's font model** — one single-byte code page and 256 glyphs
+  per font, and the offline `makefont` `.json` step. That model is exactly what
+  blocks CID fonts and proper Unicode: a character outside the font's code page
+  prints as `?`. tc-lib-pdf-font subsets straight from a `.ttf` with no build
+  step.
 - **The declarative promise breaks for designed layouts.** `place()` / `frame()`
   with manual point coordinates is the same arithmetic you'd do in FPDF — see
   [`examples/detail-sheet.php`](../examples/detail-sheet.php). The engine's
@@ -133,11 +137,39 @@ coordinates is no more concise than FPDF's `Rect()` / `SetXY()` / `Cell()`.
 |---|---|
 | Flowing multi-page reports, invoices, contracts, long tables | **declarative-pdf** |
 | Reproducible / golden-tested output, a typed codebase | **declarative-pdf** |
-| Signatures, encryption, AcroForms, barcodes, PDF/A, CJK/RTL | **TCPDF** (or **tc-lib-pdf** if you want it modular and can take LGPL-3) |
+| Signatures, encryption, barcodes, PDF/A, CJK/RTL | **TCPDF** (or **tc-lib-pdf** if you want it modular and can take LGPL-3) |
 | A tiny dependency for simple documents, or an existing FPDF codebase | **FPDF** |
 | Merge / stamp / import existing PDFs at scale | FPDI + FPDF, or shell out to `qpdf` |
+| An HTML/Blade template you already have, or CSS you want to reuse | **dompdf** |
 | Pixel-exact designed one-pagers (cutsheets, labels) | any of them — it's manual coordinates regardless |
 | SwiftUI-style DSL, on-device on macOS / iOS, with gradients + vector graphics | **[PDFBlocks](#pdfblocks-swift)** (Swift; not for servers) |
+
+## dompdf (HTML → PDF) {#dompdf-html--pdf}
+
+[dompdf](https://github.com/dompdf/dompdf) (LGPL-2.1) takes an HTML document
+with CSS and renders it. In Laravel it is usually reached through
+`barryvdh/laravel-dompdf`: `Pdf::loadView('invoice', $data)->download()`.
+
+| | dompdf | declarative-pdf |
+|---|---|---|
+| You write | HTML + CSS (a Blade view) | PHP: builder calls and `StylePatch` objects |
+| To learn | nothing new if you know HTML — but only the CSS dompdf supports (mostly CSS 2.1; no flexbox or grid) | a new vocabulary (`StylePatch`, `Edges`, `InlineSequence`, `ColumnWidth`) |
+| Dependencies | several Composer packages | 0 |
+| Fonts | loads a `.ttf` directly | offline `makefont` step |
+| Unicode | any script the embedded font covers (no shaping for RTL / Indic) | one single-byte code page per font |
+| Pagination control | CSS `page-break-*` | keep-together, keep-with-next, widow / orphan, row splitting, repeating table headers — designed into the engine |
+| "Page n of N", per-page header / footer | a CSS counter for *n*; the total needs a PHP script embedded in the HTML | `pageNumbers()` / header and footer closures |
+| Data tables with group headers and subtotals | build the HTML yourself | `DataTable` |
+| Byte-stable output | no | yes |
+| Fillable form fields, charts | ✗ | ✓ |
+| Laravel integration | first-class wrapper | none — return `response($doc->toString(), 200, ['Content-Type' => 'application/pdf'])` |
+
+**Pick dompdf** when the document already exists as HTML, when a designer
+maintains it, or when you need non-Latin text today. **Pick declarative-pdf**
+when the document is long and tabular (statements, reports, contracts), when
+page breaks have to land predictably, or when you want output you can lock in a
+test. Neither needs a headless browser — that is the trade the Chrome-based
+tools (Browsershot, `spatie/laravel-pdf`) make for full CSS support.
 
 ## PDFBlocks (Swift) {#pdfblocks-swift}
 
@@ -153,9 +185,9 @@ trade-offs because of what it's built on.
 |---|---|---|
 | Renders via | Apple **CoreGraphics** PDF context + **CoreText** | a hand-written PDF byte writer (ported from FPDF) |
 | Runs on | macOS / iOS only | any host with PHP 8.3 (Linux servers, CI, containers) |
-| Gets "for free" from the platform | text shaping, kerning, ligatures, font embedding + subsetting, vector paths, gradients, rotation, opacity, blend | nothing — every one is hand-built or absent |
+| Gets "for free" from the platform | text shaping, kerning, ligatures, font embedding + subsetting, vector paths, gradients, rotation, opacity, blend | nothing — paths, gradients and TrueType subsetting are hand-built; shaping, kerning, rotation and opacity are absent |
 | Byte-deterministic output | no (CG stamps time / version) | yes (a design goal; golden-file tested) |
-| Automated tests | none yet — "Unit tests" is a *long-term* roadmap goal | 185 tests + golden PDFs |
+| Automated tests | none yet — "Unit tests" is a *long-term* roadmap goal | 570+ tests + golden PDFs |
 
 PDFBlocks trades **portability and reproducibility** for **typography and
 drawing polish**; declarative-pdf trades the reverse.
@@ -171,20 +203,19 @@ columns with automatic data grouping.
 
 ### Feature deltas
 
-**PDFBlocks has, declarative-pdf doesn't:** vector shapes (Capsule / Circle /
-Ellipse / Rectangle / RoundedRectangle / Line / Shape), linear + radial
-gradients, `rotationEffect` / `scaleEffect` / `opacity` / `offset` on any block,
-text stroke/fill, real kerning, `ZStack` / `VGrid`, `.environment`-style value
-propagation, and instant Xcode-Preview rendering while you type.
+**PDFBlocks has, declarative-pdf doesn't:** `rotationEffect` / `scaleEffect` /
+`opacity` / `offset` on any block, text stroke/fill, real kerning, `ZStack` /
+`VGrid`, `.environment`-style value propagation, and instant Xcode-Preview
+rendering while you type. (Both have vector shapes and linear + radial
+gradients.)
 
 **declarative-pdf has, PDFBlocks doesn't (PDFBlocks roadmap items marked ⏳):**
 internal + external links ⏳, clickable regions ⏳, justified text ⏳,
-single-page PDF import, images from URL / `data:` URIs, byte-deterministic
-output, and a real test suite.
+AcroForms and JavaScript, bookmarks, charts, SVG import, single-page PDF
+import, images from URL / `data:` URIs, byte-deterministic output, and a real
+test suite.
 
-**Neither has:** AcroForms, JavaScript, encryption, digital signatures,
-bookmarks/outlines, tagged PDF/PDF-A. Both explicitly punt **barcodes and
-charts** to "render it as an image."
+**Neither has:** encryption, digital signatures, tagged PDF/PDF-A, barcodes.
 
 ### When PDFBlocks is the right call
 
@@ -195,7 +226,6 @@ if either matters, it's out.
 
 ## Roadmap context
 
-The gaps most often hit — OTF/CFF fonts, numeric weights, vector drawing,
-bookmarks, `place()` shrink-to-fit, public text measurement — are tracked in
-[`roadmap.md`](roadmap.md), with a worked plan for the font + measurement
-cluster in [`plans/fonts-and-measurement.md`](plans/fonts-and-measurement.md).
+The gaps that remain — CID fonts and full Unicode, CFF subsetting, encryption,
+digital signatures, tagged PDF / PDF-A, full document merge — are tracked in
+[`roadmap.md`](roadmap.md).

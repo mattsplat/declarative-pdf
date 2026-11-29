@@ -20,6 +20,7 @@ use Pdf\Node\Document;
 use Pdf\Node\Transition;
 use Pdf\Node\Watermark;
 use Pdf\Style\Stylesheet;
+use Pdf\Svg\SvgFactory;
 use Pdf\Text\Encoding;
 use Pdf\Style\StyleResolver;
 use Pdf\Support\Clock;
@@ -41,6 +42,17 @@ final class DocumentRenderer
         private readonly Clock $clock = new SystemClock(),
         private readonly bool $compress = true,
         private readonly string $producer = 'mattsplat/declarative-pdf',
+        /**
+         * Refuse to fetch an image or SVG URL that resolves — itself or through
+         * a redirect — to a loopback, private, link-local or otherwise
+         * non-public address. Turn it on whenever a URL can come from a user.
+         */
+        private readonly bool $publicUrlsOnly = false,
+        /**
+         * Raise a {@see \Pdf\Exception\FontException} for a character the
+         * resolved font's encoding lacks, instead of printing it as `?`.
+         */
+        private readonly bool $strictEncoding = false,
     ) {
     }
 
@@ -60,19 +72,22 @@ final class DocumentRenderer
             new StyleResolver($stylesheet),
             new FontRegistry($this->fontRepository),
             new LineBreaker(),
-            new ImageFactory(),
+            new ImageFactory(publicUrlsOnly: $this->publicUrlsOnly),
+            svg: new SvgFactory(publicUrlsOnly: $this->publicUrlsOnly),
         );
     }
 
     public function render(Document $document): string
     {
-        $measurer = $this->newMeasurer($document->stylesheet);
-        $fonts = $measurer->fonts();
-        $paginator = new Paginator($measurer);
+        return Encoding::strictly($this->strictEncoding, function () use ($document): string {
+            $measurer = $this->newMeasurer($document->stylesheet);
+            $fonts = $measurer->fonts();
+            $paginator = new Paginator($measurer);
 
-        $pages = $paginator->paginate($document);
+            $pages = $paginator->paginate($document);
 
-        return $this->serialise($document, $pages, $fonts, $measurer);
+            return $this->serialise($document, $pages, $fonts, $measurer);
+        });
     }
 
     /**

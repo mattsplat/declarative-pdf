@@ -29,20 +29,20 @@ $fonts = FontRepository::withBundledFonts();
 $fonts->register('CevicheOne', FontFace::regular(), __DIR__ . '/data/CevicheOne-Regular.json');
 $fonts->register('IBMPlexSans', FontFace::regular(), "{$fixtures}/IBMPlexSans-Regular.json");
 
-$ink = Color::rgb(17, 17, 17);
+$ink = Color::fromHex('#111111');
 $muted = Color::gray(120);
 $pangram = 'The quick brown fox jumps over the lazy dog';
 
 $specimen = static function ($p, string $family, string $label, string $note) use ($ink, $muted, $pangram): void {
-    $p->heading(2, $label, new StylePatch(color: $ink, spaceBeforePt: 18.0));
-    $p->paragraph($note, new StylePatch(fontSizePt: 9.0, color: $muted, spaceAfterPt: 8.0));
+    $p->heading(2, $label, new StylePatch(color: $ink, spaceBeforePt: 18));
+    $p->paragraph($note, new StylePatch(fontSizePt: 9, color: $muted, spaceAfterPt: 8));
 
-    $p->paragraph('Aa Bb Cc', new StylePatch(fontFamily: $family, fontSizePt: 46.0, spaceAfterPt: 2.0));
-    $p->paragraph($pangram, new StylePatch(fontFamily: $family, fontSizePt: 22.0, spaceAfterPt: 2.0));
-    $p->paragraph($pangram, new StylePatch(fontFamily: $family, fontSizePt: 13.0, spaceAfterPt: 2.0));
+    $p->paragraph('Aa Bb Cc', new StylePatch(fontFamily: $family, fontSizePt: 46, spaceAfterPt: 2));
+    $p->paragraph($pangram, new StylePatch(fontFamily: $family, fontSizePt: 22, spaceAfterPt: 2));
+    $p->paragraph($pangram, new StylePatch(fontFamily: $family, fontSizePt: 13, spaceAfterPt: 2));
     $p->paragraph('0123456789  &  @  #  $  %  ( . , ; : ! ? )', new StylePatch(
         fontFamily: $family,
-        fontSizePt: 13.0,
+        fontSizePt: 13,
         color: $muted,
     ));
 };
@@ -56,7 +56,7 @@ Document::create()
             'Register a definition file with FontRepository::register(); the '
             . 'family is then usable anywhere a StylePatch names it. The renderer '
             . 'embeds the program and builds the width tables.',
-            new StylePatch(spaceAfterPt: 4.0),
+            new StylePatch(spaceAfterPt: 4),
         );
 
         $specimen($p, 'CevicheOne', 'CevicheOne  —  TrueType, subsetted',
@@ -69,7 +69,7 @@ Document::create()
         $p->paragraph(
             'This line is the built-in Helvetica, for comparison — no embedding, '
             . 'WinAnsi encoding, metrics from the bundled AFM.',
-            new StylePatch(fontSizePt: 10.0, color: Color::gray(120), spaceBeforePt: 6.0),
+            new StylePatch(fontSizePt: 10, color: Color::gray(120), spaceBeforePt: 6),
         );
     })
     ->save(__DIR__ . '/custom-font.pdf');

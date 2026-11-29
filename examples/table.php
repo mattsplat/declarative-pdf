@@ -33,9 +33,9 @@ $countries = array_map(
     file(__DIR__ . '/data/countries.txt', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [],
 );
 
-$navy = Color::rgb(22, 38, 74);
-$stripe = Color::rgb(244, 247, 251);
-$headerBg = Color::rgb(22, 38, 74);
+$navy = Color::fromHex('#16264a');
+$stripe = Color::fromHex('#f4f7fb');
+$headerBg = Color::fromHex('#16264a');
 $right = new StylePatch(align: TextAlign::Right);
 $headCell = new StylePatch(bold: true, color: Color::white());
 
@@ -44,7 +44,7 @@ $rows = [
         new TableCell(
             'Countries of Europe',
             colspan: 4,
-            patch: new StylePatch(bold: true, color: Color::white(), fontSizePt: 11.0),
+            patch: new StylePatch(bold: true, color: Color::white(), fontSizePt: 11),
             background: $navy,
         ),
     ]),
@@ -86,7 +86,7 @@ Document::create()
     ->page(function ($p) use ($flowRows, $navy): void {
         $p->footer(fn (PageContext $c) => new Paragraph(
             "Countries table   –   page {$c->pageNumber} / {$c->pageCount}",
-            new StylePatch(fontSizePt: 8.0, color: Color::gray(120), align: TextAlign::Center, spaceAfterPt: 0.0),
+            new StylePatch(fontSizePt: 8, color: Color::gray(120), align: TextAlign::Center, spaceAfterPt: 0),
         ));
 
         $p->heading(1, 'Automatic column sizing', new StylePatch(color: $navy));
@@ -94,7 +94,7 @@ Document::create()
             'The two text columns take their width from their content; the two '
             . 'numeric columns are fixed. Column widths always sum to the '
             . 'available measure, and the header block repeats on every page.',
-            new StylePatch(spaceAfterPt: 8.0),
+            new StylePatch(spaceAfterPt: 8),
         );
 
         $p->add(new Table(
@@ -102,12 +102,12 @@ Document::create()
             [
                 ColumnWidth::auto(),
                 ColumnWidth::auto(),
-                ColumnWidth::fixed(78.0),
-                ColumnWidth::fixed(78.0),
+                ColumnWidth::fixed(78),
+                ColumnWidth::fixed(78),
             ],
             headerRows: 2,
             borderColor: Color::gray(200),
-            cellPaddingPt: new Edges(3.5, 6.0, 3.5, 6.0),
+            cellPaddingPt: new Edges(3.5, 6, 3.5, 6),
         ));
     })
     ->save(__DIR__ . '/table.pdf');
