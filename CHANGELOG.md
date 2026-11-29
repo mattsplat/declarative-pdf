@@ -8,6 +8,11 @@ While the version is `0.x`, minor releases may contain breaking changes.
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-11-29
+
+A one-fix release for the `makefont` tool. Nothing under `src/` changed and
+every 0.5.0 golden is byte-identical.
+
 ### Fixed
 
 - `makefont` on an OpenType font with PostScript (CFF) outlines wrote the
@@ -258,7 +263,8 @@ declarative library: you describe a document as an immutable tree of nodes and a
 - **Determinism** — with a `FixedClock`, `compress: false` and a fixed producer
   string the output is byte-stable; golden-file tests depend on it.
 
-[Unreleased]: https://github.com/mattsplat/declarative-pdf/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/mattsplat/declarative-pdf/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/mattsplat/declarative-pdf/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/mattsplat/declarative-pdf/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/mattsplat/declarative-pdf/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/mattsplat/declarative-pdf/compare/v0.2.0...v0.3.0
