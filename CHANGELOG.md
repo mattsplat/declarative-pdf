@@ -8,6 +8,14 @@ While the version is `0.x`, minor releases may contain breaking changes.
 
 ## [Unreleased]
 
+### Fixed
+
+- `makefont` on an OpenType font with PostScript (CFF) outlines wrote the
+  code-page map's glyph names into `/Differences`, which most such fonts do not
+  use, so any code page but Windows-1252 drew empty boxes. It now writes the
+  names the font gives its own glyphs. Rebuild affected definitions to pick
+  this up.
+
 ## [0.5.0] - 2026-11-29
 
 A hardening release, from a security and API review of the whole project. No

@@ -144,6 +144,8 @@ function GetInfoFromTrueType($file, $embed, $subset, $map)
 				$id = $ttf->chars[$v['uv']];
 				$w = $ttf->glyphs[$id]['w'];
 				$widths[$c] = round($k*$w);
+				if($ttf->isCFF && isset($ttf->cffGlyphNames[$id]))
+					$info['GlyphNames'][$c] = $ttf->cffGlyphNames[$id];
 			}
 			else
 				Warning('Character '.$v['name'].' is missing');
@@ -408,6 +410,12 @@ function MakeFont($fontfile, $enc='cp1252', $embed=true, $subset=true)
 	{
 		// PostScript outlines: a Type1 font dict with a /FontFile3 /Type1C program.
 		$type = 'Type1';
+		// /Differences must use the names the CFF itself gives its glyphs.
+		if(!empty($info['GlyphNames']))
+		{
+			foreach($info['GlyphNames'] as $c=>$name)
+				$map[$c]['name'] = $name;
+		}
 		if($subset)
 		{
 			$subset = false;

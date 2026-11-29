@@ -706,9 +706,6 @@ Document::create()
 - Needs `ext-iconv`; only Windows-1252 goes through mbstring.
 - One definition is one code page. To set Polish and Russian in the same
   document, build the font twice under two file names and register two families.
-- Use a TrueType (`.ttf`) font. An OpenType font with PostScript (CFF) outlines
-  currently draws only its Windows-1252 characters; in any other code page the
-  text is selectable but the glyphs come out as empty boxes.
 - `strictEncoding: true` turns a character the code page lacks into a
   `FontException` instead of a `?` — worth having on while you set this up.
 - Chinese, Japanese, Korean, Arabic, Hebrew and Indic scripts need more than
