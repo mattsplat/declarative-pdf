@@ -56,7 +56,9 @@ Windows-1252.
 - **Layout engine** — greedy line breaking with justification, box-model
   pagination (split / keep-together / keep-with-next / widow–orphan), explicit
   page breaks, header and footer closures with a real total page count.
-- **Text** — UTF-8 in, transcoded per font; inline bold / italic / underline /
+- **Text** — UTF-8 in, transcoded to each font's single-byte code page (so one
+  font covers one script — see [Character coverage](#character-coverage));
+  inline bold / italic / underline /
   strike / super- and subscript / links / hard breaks / inline images; inline
   HTML (`b i u s sup sub a br`).
 - **Style** — inheritance, per-node-type stylesheet rules, named class rules,
@@ -102,6 +104,19 @@ Windows-1252.
 Not yet implemented — see the [roadmap](docs/roadmap.md): CFF font subsetting,
 tagged PDF / PDF-A, XMP metadata, encryption, full document-to-document merge,
 FDF / XFDF, dash arrays.
+
+## Character coverage
+
+You pass UTF-8, but each font holds at most 256 characters: the text is
+converted to that font's code page. The built-in fonts use Windows-1252, which
+covers Western European languages. **A character the font's code page lacks is
+printed as `?`** — no error is raised.
+
+- Central European, Cyrillic, Greek, Turkish and other single-byte scripts work
+  with an embedded font built for the matching code page (`makefont.php
+  MyFont.ttf cp1250`, `cp1251`, …) and `ext-iconv`.
+- Chinese, Japanese, Korean, Arabic, Hebrew, Indic scripts and emoji are not
+  supported yet — see the [roadmap](docs/roadmap.md).
 
 ## Untrusted input
 
