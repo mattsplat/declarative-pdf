@@ -16,7 +16,7 @@
   the optional JavaScript layer.
 - **[FPDF vs. declarative — side by side](fpdf-vs-declarative.md)** — the seven
   FPDF tutorials, each next to its declarative rewrite.
-- **[Comparison: FPDF / TCPDF / tc-lib-pdf / PDFBlocks](comparison.md)** — feature
+- **[Comparison: FPDF / TCPDF / tc-lib-pdf / dompdf / PDFBlocks](comparison.md)** — feature
   matrix, where this library wins and loses, and which to reach for.
 - **[Architecture](architecture.md)** — the measure → paginate → render
   pipeline, the box model, and what was ported vs. rewritten.
