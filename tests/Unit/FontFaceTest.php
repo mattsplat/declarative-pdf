@@ -145,7 +145,7 @@ final class FontFaceTest extends TestCase
     public function test_a_family_with_no_cut_and_no_core_fallback_throws(): void
     {
         $this->expectException(FontException::class);
-        $this->expectExceptionMessage('Undefined font: brand 700');
+        $this->expectExceptionMessage('Undefined font: brand 700. The built-in families are');
 
         FontRepository::withBundledFonts()->resolve('Brand', FontFace::bold());
     }

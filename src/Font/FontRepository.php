@@ -96,7 +96,13 @@ final class FontRepository
 
         $nearest = $this->nearestCut($aliased, $wanted);
         if ($nearest === null) {
-            throw new FontException(sprintf('Undefined font: %s %s', $family, $face->describe()));
+            throw new FontException(sprintf(
+                'Undefined font: %s %s. The built-in families are Courier, Helvetica, Times, Symbol and '
+                . 'ZapfDingbats; any other must be registered with FontRepository::register(), from a '
+                . 'definition built by tools/makefont/makefont.php.',
+                $family,
+                $face->describe(),
+            ));
         }
 
         return $nearest;
