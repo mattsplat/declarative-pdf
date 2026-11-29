@@ -8,6 +8,59 @@ While the version is `0.x`, minor releases may contain breaking changes.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-29
+
+A hardening release, from a security and API review of the whole project. No
+public signature is removed or reordered and every 0.4.0 golden is
+byte-identical — but input that exceeds the new limits below now throws where
+it used to be processed.
+
+### Added
+
+- **`publicUrlsOnly`** on `DocumentRenderer` (off by default) — refuses image
+  and SVG URLs, and redirects, that resolve to a non-public address. Use it
+  when a URL can come from a user. It does not stop DNS rebinding: the address
+  is checked when the name is resolved, and the fetch resolves it again.
+- **`strictEncoding`** on `DocumentRenderer` (off by default) — a character the
+  font's code page cannot encode raises a `FontException` naming it, where the
+  default prints `?`.
+- `heading()`, `paragraph()` and `html()` accept style overrides as named
+  arguments — `$page->heading(1, 'Title', fontSizePt: 18)` — merged over any
+  `StylePatch` passed. A misspelt name fails at run time.
+- A seeded 2,000-case fuzz test of the PDF importer.
+- Examples: `hello.php` is now the smallest possible document; the previous
+  one is `intro.php`.
+- Docs: README sections on character coverage and on untrusted input; cookbook
+  recipes for text beyond Western European and for byte-stable output in
+  tests; a dompdf section in the comparison.
+
+### Changed
+
+- Input beyond these limits now throws:
+
+  | Limit | Value |
+  |---|---|
+  | `<use>` expansions per SVG | 50,000 |
+  | Fetched image or SVG | 64 MB |
+  | Inflated SVGZ | 64 MB |
+  | Inflated stream in an imported PDF | 256 MB |
+  | PNG with alpha | the size its header declares, up to 512 MB |
+
+- The curl fallback may only fetch, and be redirected to, `http` or `https`,
+  and is used only when the streams layer cannot make the request.
+- The download filename drops quotes, backslashes and control characters.
+- The unknown-font error says how to register the family.
+- `docs/getting-started.md` is rewritten around a first document, and the
+  examples use builder methods, hex colours and plain numbers. Their rendered
+  content is unchanged.
+- CI pins `setup-php` to a commit.
+
+### Fixed
+
+- The PDF importer hung on a classic xref subsection whose entry count ran
+  past the end of the file; it now raises an exception, as does an xref stream
+  with an invalid `/W`.
+
 ## [0.4.0] - 2026-09-14
 
 A vector release: SVG artwork is imported as real linework rather than
@@ -197,7 +250,9 @@ declarative library: you describe a document as an immutable tree of nodes and a
 - **Determinism** — with a `FixedClock`, `compress: false` and a fixed producer
   string the output is byte-stable; golden-file tests depend on it.
 
-[Unreleased]: https://github.com/mattsplat/declarative-pdf/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/mattsplat/declarative-pdf/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/mattsplat/declarative-pdf/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/mattsplat/declarative-pdf/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/mattsplat/declarative-pdf/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/mattsplat/declarative-pdf/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/mattsplat/declarative-pdf/releases/tag/v0.1.0
