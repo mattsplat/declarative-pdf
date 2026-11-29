@@ -27,7 +27,7 @@ Document::create()
 ```
 
 The immutable `Pdf\Node\*` tree is public too, for when you want to build or
-transform it directly — see [Getting started](docs/getting-started.md).
+transform it directly — see [Architecture](docs/architecture.md#building-the-tree-directly).
 
 ## Gallery
 
@@ -92,7 +92,7 @@ Windows-1252.
 
 | | |
 |---|---|
-| [Getting started](docs/getting-started.md) | install, first document, output destinations, determinism |
+| [Getting started](docs/getting-started.md) | install, first document, output destinations, styling, units |
 | [Cookbook](docs/cookbook.md) | task-oriented recipes for every feature |
 | [API reference](docs/reference.md) | every builder method, node, style option, enum |
 | [Architecture](docs/architecture.md) | the pipeline, the box model, what was ported |

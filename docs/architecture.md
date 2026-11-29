@@ -59,6 +59,31 @@ Boxes draw through `Canvas`, implemented by `Render\ContentStream`. Only
 `image()` emits an XObject `Do`. `link()` and `anchor()` just record positions
 that `DocumentRenderer` turns into annotations after layout.
 
+## Building the tree directly
+
+The builder is a convenience: it assembles the same immutable value objects you
+can construct yourself, which is useful when you want to build, transform or
+snapshot a document without rendering it.
+
+```php
+use Pdf\Document;
+use Pdf\Node\{Document as Tree, Page, PageMaster, Heading, Paragraph, Meta};
+use Pdf\Text\InlineSequence;
+
+$tree = new Tree(
+    meta: new Meta(title: 'Report'),
+    pages: [new Page(new PageMaster(), [
+        new Heading(1, InlineSequence::of('Overview')),
+        new Paragraph('Body text.'),
+    ])],
+);
+
+file_put_contents('out.pdf', Document::render($tree));
+```
+
+The two mix freely: `$page->add(new Table(...))` drops a hand-built node into a
+builder page, and `DocumentBuilder::build()` returns the tree without rendering.
+
 ## What was ported from FPDF vs. rewritten
 
 (`fpdf.php:NNN` citations throughout the source refer to line numbers in the

@@ -873,3 +873,25 @@ Styles: `split`, `blinds`, `box`, `wipe`, `dissolve`, `glitter`, `fade`, `push`,
 `PageBuilder::autoAdvance($seconds)` sets one page's `/Dur` (inert outside
 full-screen). Transitions and auto-advance are honoured by Acrobat, Preview and
 most desktop viewers in presentation mode; a plain page viewer ignores them.
+
+## Byte-stable output for tests
+
+With compression off and a fixed clock the same document always renders to the
+same bytes, so a rendered PDF can be compared against a committed copy:
+
+```php
+use Pdf\Font\FontRepository;
+use Pdf\Render\DocumentRenderer;
+use Pdf\Support\FixedClock;
+
+$renderer = new DocumentRenderer(
+    FontRepository::withBundledFonts(),
+    clock: FixedClock::at('2026-01-01T00:00:00+00:00'),
+    compress: false,
+);
+
+$pdf = Document::create()->using($renderer)->page(fn ($p) => $p->paragraph('Hi'))->toString();
+```
+
+A document that fetches an image or SVG from a URL is only as stable as that
+URL.
