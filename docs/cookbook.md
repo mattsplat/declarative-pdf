@@ -670,6 +670,51 @@ php tools/makefont/makefont.php IBMPlexSans-Regular.otf cp1252
 CFF programs are **not** subsetted — the whole font (40–80 KB per cut) is
 embedded.
 
+## Text beyond Western European
+
+The built-in fonts cover Windows-1252 only. For another single-byte script,
+build the font definition for that script's code page and use the font as
+usual — the text you pass is still UTF-8.
+
+```
+php tools/makefont/makefont.php Arial.ttf cp1251     # Cyrillic
+```
+
+| code page | covers |
+|---|---|
+| `cp1250` | Central European (Polish, Czech, Hungarian, …) |
+| `cp1251` / `koi8-r` / `koi8-u` | Cyrillic |
+| `cp1253` | Greek |
+| `cp1254` | Turkish |
+| `cp1257` | Baltic |
+| `cp874` | Thai |
+
+```php
+use Pdf\Font\FontFace;
+use Pdf\Font\FontRepository;
+use Pdf\Render\DocumentRenderer;
+
+$fonts = FontRepository::withBundledFonts();
+$fonts->register('ArialCyrillic', FontFace::regular(), __DIR__ . '/fonts/Arial.json');
+
+Document::create()
+    ->using(new DocumentRenderer($fonts, strictEncoding: true))
+    ->page(fn ($p) => $p->paragraph('Привет, мир — счёт № 42', fontFamily: 'ArialCyrillic'))
+    ->save('out.pdf');
+```
+
+- Needs `ext-iconv`; only Windows-1252 goes through mbstring.
+- One definition is one code page. To set Polish and Russian in the same
+  document, build the font twice under two file names and register two families.
+- Use a TrueType (`.ttf`) font. An OpenType font with PostScript (CFF) outlines
+  currently draws only its Windows-1252 characters; in any other code page the
+  text is selectable but the glyphs come out as empty boxes.
+- `strictEncoding: true` turns a character the code page lacks into a
+  `FontException` instead of a `?` — worth having on while you set this up.
+- Chinese, Japanese, Korean, Arabic, Hebrew and Indic scripts need more than
+  256 glyphs or text shaping and are not supported — see the
+  [roadmap](roadmap.md).
+
 ## Named and numeric font weights
 
 Register one definition per cut and select it with `weight` (100–900):

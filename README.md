@@ -119,7 +119,8 @@ $renderer = new DocumentRenderer(FontRepository::withBundledFonts(), strictEncod
 
 - Central European, Cyrillic, Greek, Turkish and other single-byte scripts work
   with an embedded font built for the matching code page (`makefont.php
-  MyFont.ttf cp1250`, `cp1251`, …) and `ext-iconv`.
+  MyFont.ttf cp1250`, `cp1251`, …) and `ext-iconv` — see the
+  [cookbook](docs/cookbook.md#text-beyond-western-european).
 - Chinese, Japanese, Korean, Arabic, Hebrew, Indic scripts and emoji are not
   supported yet — see the [roadmap](docs/roadmap.md).
 
