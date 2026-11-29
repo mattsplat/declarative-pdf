@@ -167,6 +167,25 @@ final class PdfImportTest extends TestCase
         new PdfImportDocument(new PdfReader($body));
     }
 
+    public function test_a_classic_xref_count_the_file_cannot_hold_is_refused(): void
+    {
+        $body = "%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n";
+        $xref = strlen($body);
+        $body .= "xref\n0 99999999999\n0000000000 65535 f \n";
+        $body .= "trailer\n<< /Root 1 0 R /Size 2 >>\nstartxref\n{$xref}\n%%EOF";
+
+        $this->expectExceptionMessage('runs past the end of the file');
+        new PdfReader($body);
+    }
+
+    public function test_a_zero_width_cross_reference_stream_is_refused(): void
+    {
+        $pdf = str_replace('/W [1 2 1]', '/W [0 0 0]', self::xrefStreamPdf());
+
+        $this->expectExceptionMessage('invalid /W');
+        new PdfReader($pdf);
+    }
+
     private static function xrefStreamPdf(): string
     {
         $objects = [

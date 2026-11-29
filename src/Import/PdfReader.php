@@ -145,6 +145,11 @@ final class PdfReader
             }
             $parser->skipWhitespace();
             $pos = $parser->position();
+            // Each entry is 20 bytes; a count the file cannot hold would
+            // otherwise spin through entries that are not there.
+            if ($count < 0 || $count > intdiv(strlen($this->data) - $pos, 20) + 1) {
+                throw new PdfException('Classic xref subsection runs past the end of the file.');
+            }
             for ($i = 0; $i < $count; $i++) {
                 $line = substr($this->data, $pos, 20);
                 $pos += 20;
@@ -200,6 +205,9 @@ final class PdfReader
 
         $bytes = $stream->decoded();
         $recordWidth = $w0 + $w1 + $w2;
+        if ($recordWidth <= 0 || min($w0, $w1, $w2) < 0) {
+            throw new PdfException('Cross-reference stream has an invalid /W.');
+        }
         $cursor = 0;
 
         for ($s = 0; $s < count($index); $s += 2) {
