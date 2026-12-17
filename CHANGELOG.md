@@ -8,7 +8,10 @@ While the version is `0.x`, minor releases may contain breaking changes.
 
 ## [Unreleased]
 
-Every 0.5.1 golden is byte-identical.
+## [0.6.0] - 2026-12-17
+
+Toggle layers: show or hide part of a page from a dropdown or checkbox. Every
+0.5.1 golden is byte-identical.
 
 ### Added
 
@@ -284,7 +287,8 @@ declarative library: you describe a document as an immutable tree of nodes and a
 - **Determinism** — with a `FixedClock`, `compress: false` and a fixed producer
   string the output is byte-stable; golden-file tests depend on it.
 
-[Unreleased]: https://github.com/mattsplat/declarative-pdf/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/mattsplat/declarative-pdf/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/mattsplat/declarative-pdf/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/mattsplat/declarative-pdf/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/mattsplat/declarative-pdf/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/mattsplat/declarative-pdf/compare/v0.3.0...v0.4.0
