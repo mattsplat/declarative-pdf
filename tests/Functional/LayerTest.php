@@ -16,6 +16,7 @@ use Pdf\Node\Dropdown;
 use Pdf\Node\Paragraph;
 use Pdf\Node\Path;
 use Pdf\Node\TextField;
+use Pdf\Node\Watermark;
 use Pdf\Style\Border;
 use Pdf\Style\GradientStop;
 use Pdf\Style\LinearGradient;
@@ -192,6 +193,55 @@ final class LayerTest extends TestCase
         self::assertSame(2, substr_count($pdf, "/F 6\n"));
         self::assertSame(1, substr_count($pdf, '(First) Tj'));
         self::assertSame(1, substr_count($pdf, '(Second) Tj'));
+    }
+
+    public function test_layers_sharing_a_name_keep_their_own_visibility(): void
+    {
+        $page = static fn (bool $visible): \Closure => static fn (PageBuilder $p) => $p->placeLayer(
+            0,
+            0,
+            100,
+            50,
+            'alt',
+            static fn (PageBuilder $l) => $l->hline(10, 10, 50),
+            visible: $visible,
+        );
+        $pdf = Document::create()->using(Pdf::deterministicRenderer())
+            ->page($page(true))
+            ->page($page(false))
+            ->toString();
+
+        self::assertSame(1, substr_count($pdf, "/F 4\n"));
+        self::assertSame(1, substr_count($pdf, "/F 6\n"));
+    }
+
+    public function test_a_layer_named_like_another_field_is_refused(): void
+    {
+        $this->expectException(LayoutException::class);
+        $this->expectExceptionMessage('Two form fields are named "products"');
+
+        $this->page(static fn (PageBuilder $p) => $p
+            ->placeLayer(0, 0, 100, 100, 'products', static fn (PageBuilder $l) => $l->hline(10, 10, 50))
+            ->place(200, 0, 60, 14, [new Dropdown('products', ['ALL'])]));
+    }
+
+    public function test_an_overlay_watermark_is_drawn_over_a_layer_too(): void
+    {
+        $pdf = $this->page(static fn (PageBuilder $p) => $p
+            ->watermark('DRAFT')
+            ->placeLayer(0, 0, 792, 612, 'alt', static fn (PageBuilder $l) => $l->hline(10, 10, 50), visible: true));
+
+        self::assertStringContainsString('(DRAFT) Tj', $this->appearance($pdf, 'alt'));
+        self::assertSame(2, substr_count($pdf, '(DRAFT) Tj'));
+    }
+
+    public function test_an_underlay_watermark_stays_out_of_a_layer(): void
+    {
+        $pdf = $this->page(static fn (PageBuilder $p) => $p
+            ->watermark(new Watermark('DRAFT', overlay: false))
+            ->placeLayer(0, 0, 792, 612, 'alt', static fn (PageBuilder $l) => $l->hline(10, 10, 50)));
+
+        self::assertStringNotContainsString('(DRAFT) Tj', $this->appearance($pdf, 'alt'));
     }
 
     public function test_flow_content_in_a_layer_is_refused(): void

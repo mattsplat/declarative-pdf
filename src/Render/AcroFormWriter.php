@@ -10,6 +10,7 @@ use Pdf\Interactive\AppearanceStream;
 use Pdf\Interactive\FieldSpec;
 use Pdf\Interactive\FieldType;
 use Pdf\Interactive\Js;
+use Pdf\Exception\LayoutException;
 use Pdf\Layout\WidgetRect;
 
 /**
@@ -56,6 +57,13 @@ final class AcroFormWriter
                 if (!isset($grouped[$name])) {
                     $grouped[$name] = ['spec' => $widget->spec, 'items' => []];
                     $order[] = $name;
+                } elseif ($grouped[$name]['spec']->type !== $widget->spec->type) {
+                    throw new LayoutException(sprintf(
+                        'Two form fields are named "%s" but are different kinds (%s and %s); give each its own name.',
+                        $name,
+                        $grouped[$name]['spec']->type->name,
+                        $widget->spec->type->name,
+                    ));
                 }
                 $grouped[$name]['items'][] = [
                     'pageIndex' => $pageIndex,
@@ -306,7 +314,8 @@ final class AcroFormWriter
         $this->writer->line('/Rect ' . $this->rectArray($widget));
         $this->writer->line('/P ' . $widget->pageObject . ' 0 R');
         // Print, plus Hidden for a widget that waits for a script to show it.
-        $this->writer->line('/F ' . ($spec->hidden ? 6 : 4));
+        // Read per widget: two layers that share a name can start differently.
+        $this->writer->line('/F ' . ($widget->rect->spec->hidden ? 6 : 4));
 
         $this->writeAppearanceCharacteristics($spec);
 

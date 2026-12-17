@@ -601,6 +601,9 @@ final class PageBuilder
      * layer, or a visible layer covers it. A viewer that runs no JavaScript
      * keeps showing the initial state.
      *
+     * Links cannot be hidden with a layer: links drawn inside one are dropped,
+     * and links on the page below stay clickable while it is shown.
+     *
      * @param \Closure(self): mixed $draw
      */
     public function placeLayer(

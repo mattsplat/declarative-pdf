@@ -138,8 +138,10 @@ final class DocumentRenderer
                 $this->renderArea($stream, $page->geometry, $area, $namer);
             }
 
+            $widgets = $stream->collectedWidgets();
             if ($page->watermark !== null && $page->watermark->overlay) {
                 $this->renderWatermark($stream, $page->geometry, $page->watermark, $fonts);
+                $widgets = $this->watermarkLayers($widgets, $page->geometry, $page->watermark, $fonts);
             }
 
             foreach ($stream->collectedShadings() as $shading) {
@@ -155,7 +157,7 @@ final class DocumentRenderer
                 'content' => $stream->toString(),
                 'links' => $stream->collectedLinks(),
                 'anchors' => $stream->collectedAnchors(),
-                'widgets' => $stream->collectedWidgets(),
+                'widgets' => $widgets,
                 'transition' => $page->transition,
                 'dur' => $page->autoAdvanceSec,
             ];
@@ -858,6 +860,39 @@ final class DocumentRenderer
             $field,
             content: $layer->toString(),
         ));
+    }
+
+    /**
+     * A layer is a widget, which viewers paint above the page content, so an
+     * overlay watermark is drawn into each layer's appearance too.
+     *
+     * @param list<WidgetRect> $widgets
+     * @return list<WidgetRect>
+     */
+    private function watermarkLayers(array $widgets, PageGeometry $geometry, Watermark $watermark, FontRegistry $fonts): array
+    {
+        $mark = new ContentStream($geometry, emitPreamble: false);
+        $this->renderWatermark($mark, $geometry, $watermark, $fonts);
+        $operators = $mark->toString();
+
+        $result = [];
+        foreach ($widgets as $widget) {
+            if ($widget->content !== null && $operators !== '') {
+                $widget = new WidgetRect(
+                    $widget->xPt,
+                    $widget->yTopPt,
+                    $widget->widthPt,
+                    $widget->heightPt,
+                    $widget->spec,
+                    $widget->optionExport,
+                    $widget->optionSelected,
+                    $widget->content . "\n" . $operators,
+                );
+            }
+            $result[] = $widget;
+        }
+
+        return $result;
     }
 
     private function renderWatermark(
