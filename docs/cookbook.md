@@ -478,6 +478,10 @@ $p->place(28, 1, 6, 10, [
 `placeImage()` takes a `Fit` mode; `placePdf()` imports one page of an
 external PDF as a **vector Form XObject** (stays crisp at any zoom).
 
+`placeLayer()` holds an alternate version of an area that a dropdown or checkbox
+shows or hides in viewers that run the script — see
+[Toggle layers](forms.md#toggle-layers).
+
 ## Grid layout and framed panels
 
 `$page->grid()` carves the writable area into rectangles so a multi-region sheet

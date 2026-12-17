@@ -12,8 +12,10 @@ use Pdf\Layout\Box\StackBox;
 use Pdf\Node\BlockNode;
 use Pdf\Node\Document;
 use Pdf\Node\Page;
+use Pdf\Node\Placement;
 use Pdf\Node\Placement\Blocks;
 use Pdf\Node\Placement\Frame;
+use Pdf\Node\Placement\Layer;
 use Pdf\Node\Placement\PdfPage;
 use Pdf\Node\Placement\Picture;
 use Pdf\Node\Placement\Vector;
@@ -94,7 +96,7 @@ final class Paginator
                     footerTopPt: $content->bottom() - $footerHeight,
                     bodyOverflowed: $entry['overflow'][$slot],
                     // Placements go on the first physical sheet of the logical page.
-                    areas: $slot === 0 ? $this->resolveAreas($page, $pageStyle) : [],
+                    areas: $slot === 0 ? $this->resolveAreas($page->placements, $pageStyle) : [],
                     watermark: $page->master->watermark,
                     transition: $page->master->transition,
                     autoAdvanceSec: $page->master->autoAdvanceSec ?? $documentAdvance,
@@ -218,13 +220,14 @@ final class Paginator
     }
 
     /**
+     * @param list<Placement> $placements
      * @return list<PlacedArea>
      */
-    private function resolveAreas(Page $page, Style $pageStyle): array
+    private function resolveAreas(array $placements, Style $pageStyle): array
     {
         /** @var list<PlacedArea> $areas */
         $areas = [];
-        foreach ($page->placements as $placement) {
+        foreach ($placements as $placement) {
             $rect = $placement->rectPt;
             $content = $placement->content;
 
@@ -273,6 +276,16 @@ final class Paginator
                     $placement->align,
                     $resolved->index,
                     $resolved->page,
+                );
+                continue;
+            }
+
+            if ($content instanceof Layer) {
+                $areas[] = PlacedArea::forLayer(
+                    $rect,
+                    $this->measurer->layerField($content, $pageStyle),
+                    $this->resolveAreas($content->placements, $pageStyle),
+                    $content->background,
                 );
                 continue;
             }

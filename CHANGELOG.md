@@ -8,6 +8,27 @@ While the version is `0.x`, minor releases may contain breaking changes.
 
 ## [Unreleased]
 
+Every 0.5.1 golden is byte-identical.
+
+### Added
+
+- **Toggle layers** — `$page->placeLayer($x, $y, $w, $h, $name, $draw)` places an
+  alternate rendering of part or all of a page, hidden until a script shows it
+  (new `Pdf\Node\Placement\Layer`). `$draw` gets a builder in page coordinates,
+  so one closure can draw both versions. Tested only in desktop Chrome; Preview,
+  Safari and iOS are expected not to run the script and to keep the initial
+  state.
+- `Js::showByValue()` and `Js::showWhenChecked()` — show or hide layers and
+  fields from a dropdown or a checkbox.
+- `Dropdown` takes `change` and `keystroke` scripts, `align`, and
+  `framed: false` for no border or fill. `Checkbox` takes a click `script`.
+- Example: `toggle-layer.php`.
+
+### Changed
+
+- A `border` or `background` in a `Dropdown`'s `StylePatch` is now drawn; it
+  used to be ignored in favour of the default grey.
+
 ## [0.5.1] - 2026-11-29
 
 A one-fix release for the `makefont` tool. Nothing under `src/` changed and

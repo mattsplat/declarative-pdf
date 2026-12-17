@@ -139,6 +139,7 @@ sheet** of the logical page, on top of the flow content.
 | `placeSvg(float $x, $y, $w, $h, string $source, Fit = Contain, BoxAlign = Center)` | an SVG as vector linework |
 | `placeImageData(float $x, $y, $w, $h, string $bytes, Fit = Contain, BoxAlign = Center)` | a raster image already in memory (carried inline as a `data:` URI — use `placeImage` with a path for large images) |
 | `placePdf(float $x, $y, $w, $h, string $path, int $page = 1, Fit = Contain, BoxAlign = Center)` | one page of an external PDF as a vector Form XObject |
+| `placeLayer(float $x, $y, $w, $h, string $name, Closure $draw, bool $visible = false, ?Color $background = white)` | an alternate rendering a script can show or hide; `$draw` gets a `PageBuilder` in page coordinates — see [Toggle layers](forms.md#toggle-layers) |
 | `frame(float $x, $y, $w, $h, Border = new, ?Color $background = null)` | a bordered / filled rectangle |
 | `hline(float $x, $y, $length, Border\|float $stroke = 0.5)` | horizontal hairline; `(x, y)` is the top edge (corner origin) |
 | `vline(float $x, $y, $length, Border\|float $stroke = 0.5)` | vertical hairline; `(x, y)` is the left edge |

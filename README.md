@@ -79,7 +79,8 @@ Windows-1252.
 - **Interactive forms** — text / checkbox / radio / dropdown / list box /
   button / signature fields as `/AcroForm` with self-drawn appearance streams
   (no `/NeedAppearances`); native submit / reset; an opt-in Acrobat JavaScript
-  layer (calculations, formatting, validation).
+  layer (calculations, formatting, validation); toggle layers that switch a page
+  between two renderings.
 - **Navigation & structure** — internal and external links, a bookmark outline,
   large-format sheets, absolute-area layout (`place` / `placeImage` /
   `placePdf` / `frame` with `Fit`, `BoxAlign`, `ShrinkMode`).

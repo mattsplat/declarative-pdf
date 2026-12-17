@@ -4,13 +4,23 @@ declare(strict_types=1);
 
 namespace Pdf\Node;
 
+use Pdf\Interactive\Js;
 use Pdf\Style\StylePatch;
+use Pdf\Style\TextAlign;
 
 /**
  * A combo box (`/FT /Ch` with the Combo flag): a drop-down list of choices,
  * optionally with a free-text entry field (`editable`).
  *
  * `options` are `value => label` pairs; a list of bare strings is used as both.
+ *
+ * `framed: false` drops the default grey border and fill, so whatever the page
+ * draws behind the field shows through. A `border` or `background` in the patch
+ * replaces the default either way.
+ *
+ * `change` is JavaScript ({@see Js}) run as soon as another option is picked.
+ * A recipe such as {@see Js::showByValue()} supplies its own keystroke action
+ * unless `keystroke` is given explicitly.
  */
 final readonly class Dropdown implements FormField
 {
@@ -33,6 +43,10 @@ final readonly class Dropdown implements FormField
         public bool $readOnly = false,
         public ?string $tooltip = null,
         private StylePatch $patch = new StylePatch(),
+        public TextAlign $align = TextAlign::Left,
+        public bool $framed = true,
+        public ?Js $change = null,
+        public ?Js $keystroke = null,
     ) {
         $this->options = ChoiceOptions::normalise($options);
     }

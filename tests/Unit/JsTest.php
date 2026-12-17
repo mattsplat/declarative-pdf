@@ -89,4 +89,33 @@ final class JsTest extends TestCase
         self::assertFalse($actions->hasCalculate());
         self::assertSame([], $actions->additionalActions());
     }
+
+    public function test_show_by_value_switches_on_the_pending_choice_and_again_on_commit(): void
+    {
+        $js = Js::showByValue(['STOCKED' => 'stocked_layer', 'ALL' => null]);
+        $show = 'this.getField("stocked_layer").display = (v == "STOCKED") ? display.visible : display.hidden; ';
+
+        self::assertSame('var v = event.value; ' . $show, $js->source);
+        self::assertSame(
+            'if (!event.willCommit) { var v = event.changeEx ? event.changeEx : event.change; '
+            . 'if (v == "STOCKED" || v == "ALL") { ' . $show . '} }',
+            $js->keystrokeSource,
+        );
+    }
+
+    public function test_show_by_value_groups_values_that_share_a_field(): void
+    {
+        $source = Js::showByValue(['s' => 'short', 'Short' => 'short', 2 => 'two'])->source;
+
+        self::assertStringContainsString('this.getField("short").display = (v == "s" || v == "Short") ?', $source);
+        self::assertStringContainsString('this.getField("two").display = (v == "2") ?', $source);
+    }
+
+    public function test_show_when_checked_names_every_field(): void
+    {
+        $source = Js::showWhenChecked('a', 'b')->source;
+
+        self::assertStringContainsString('this.getField("a").display = (event.target.value != "Off") ?', $source);
+        self::assertStringContainsString('this.getField("b").display = ', $source);
+    }
 }

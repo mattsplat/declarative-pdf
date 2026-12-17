@@ -13,8 +13,8 @@
 - **[API reference](reference.md)** — every builder method, node constructor,
   style option, enum, and the `Pdf\Import\*` reader API.
 - **[Interactive forms](forms.md)** — AcroForm field nodes, self-drawn
-  appearance streams, submit / reset buttons, and the viewer-support caveat for
-  the optional JavaScript layer.
+  appearance streams, submit / reset buttons, toggle layers, and the
+  viewer-support caveat for the optional JavaScript layer.
 - **[FPDF vs. declarative — side by side](fpdf-vs-declarative.md)** — the seven
   FPDF tutorials, each next to its declarative rewrite.
 - **[Comparison: FPDF / TCPDF / tc-lib-pdf / dompdf / PDFBlocks](comparison.md)** — feature

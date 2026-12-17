@@ -35,6 +35,8 @@ final readonly class FieldSpec
         public ?string $submitUrl = null,
         public SubmitFormat $submitFormat = SubmitFormat::Fdf,
         public FieldActions $actions = new FieldActions(),
+        /** The widget starts hidden, until a script sets its `display`. */
+        public bool $hidden = false,
     ) {
     }
 
