@@ -42,6 +42,7 @@ use Pdf\Node\Watermark;
 use Pdf\Node\Placement;
 use Pdf\Node\Placement\Blocks;
 use Pdf\Node\Placement\Frame;
+use Pdf\Node\Placement\Layer;
 use Pdf\Node\Placement\PdfPage;
 use Pdf\Node\Placement\Picture;
 use Pdf\Node\Placement\Vector;
@@ -581,6 +582,55 @@ final class PageBuilder
         BoxAlign $align = BoxAlign::Center,
     ): self {
         $this->placements[] = new Placement($this->rect($x, $y, $width, $height), new PdfPage($path, $page), $fit, $align);
+
+        return $this;
+    }
+
+    /**
+     * Place an alternate rendering of an area that a script can show or hide:
+     * a layer named `$name`, hidden until then unless `$visible`. Toggle it with
+     * {@see \Pdf\Interactive\Js::showByValue()} on a dropdown or
+     * {@see \Pdf\Interactive\Js::showWhenChecked()} on a checkbox.
+     *
+     * `$draw` receives a builder with this page's size, margins and units; it
+     * takes the absolute calls (`place*()`, `frame()`, `hline()`, …) in page
+     * coordinates, so one closure can draw both versions. The result is clipped
+     * to the rectangle and laid over `$background`, which hides the page below.
+     *
+     * Fields stack in the order they are added: place the control *after* the
+     * layer, or a visible layer covers it. A viewer that runs no JavaScript
+     * keeps showing the initial state.
+     *
+     * @param \Closure(self): mixed $draw
+     */
+    public function placeLayer(
+        float $x,
+        float $y,
+        float $width,
+        float $height,
+        string $name,
+        \Closure $draw,
+        bool $visible = false,
+        ?Color $background = new Color(255, 255, 255),
+    ): self {
+        $layer = new self($this->measurer, $this->baseStyle);
+        $layer->size = $this->size;
+        $layer->orientation = $this->orientation;
+        $layer->marginsPt = $this->marginsPt;
+        $layer->unit = $this->unit;
+        $draw($layer);
+
+        if ($layer->children !== []) {
+            throw new LayoutException(sprintf(
+                'Layer "%s" has flow content; a layer takes absolute placements only, so wrap it in place().',
+                $name,
+            ));
+        }
+
+        $this->placements[] = new Placement(
+            $this->rect($x, $y, $width, $height),
+            new Layer($name, $layer->placements, $visible, $background),
+        );
 
         return $this;
     }

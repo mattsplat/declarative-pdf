@@ -15,12 +15,15 @@ namespace Pdf\Interactive;
  * JavaScript by policy, and PDF/A forbids it outright. A form built with
  * self-drawn appearance streams stays fillable, printable and saveable
  * everywhere — treat every `Js` action as an Acrobat-only enhancement on top,
- * and design so a field that never recalculates is still a usable blank.
+ * and design so a field that never recalculates is still a usable blank. The
+ * exception is {@see self::showByValue()} and {@see self::showWhenChecked()},
+ * which Chrome runs too.
  *
  * Some recipes ({@see self::formatCurrency()}, {@see self::formatNumber()},
  * {@see self::formatPercent()}) also carry a matching keystroke filter in
  * {@see self::$keystrokeSource}; a text field given one of them as its `format`
- * action picks that up as its `/K` action automatically.
+ * action picks that up as its `/K` action automatically. A dropdown does the
+ * same with {@see self::showByValue()} as its `change` action.
  */
 final readonly class Js
 {
@@ -111,6 +114,62 @@ final readonly class Js
         $args = sprintf('%d, 0', $decimals);
 
         return new self('AFPercent_Format(' . $args . ');', 'AFPercent_Keystroke(' . $args . ');');
+    }
+
+    /**
+     * Show one field or layer per value of a dropdown and hide the others:
+     * `['STOCKED' => 'stocked_layer', 'ALL' => null]`. List every option, with
+     * null for one that shows nothing; a value left out only takes effect once
+     * the field commits. Where an option's label differs from its value, list
+     * the label too — some viewers hand a script the label.
+     *
+     * @param array<array-key, string|null> $fields dropdown value => field or layer name
+     */
+    public static function showByValue(array $fields): self
+    {
+        /** @var array<string, list<string>> $tests */
+        $tests = [];
+        $known = [];
+        foreach ($fields as $value => $field) {
+            $test = 'v == ' . self::string((string) $value);
+            $known[] = $test;
+            if ($field !== null) {
+                $tests[$field][] = $test;
+            }
+        }
+
+        $show = '';
+        foreach ($tests as $field => $matches) {
+            $show .= self::display((string) $field, implode(' || ', $matches));
+        }
+
+        // The value only commits once the field loses focus in some viewers, so
+        // the keystroke action, which sees the pending choice, switches at once.
+        return new self(
+            'var v = event.value; ' . $show,
+            'if (!event.willCommit) { var v = event.changeEx ? event.changeEx : event.change; '
+            . 'if (' . ($known === [] ? 'false' : implode(' || ', $known)) . ') { ' . $show . '} }',
+        );
+    }
+
+    /** Show the named fields or layers while the checkbox running this is ticked. */
+    public static function showWhenChecked(string ...$fields): self
+    {
+        $show = '';
+        foreach ($fields as $field) {
+            $show .= self::display($field, 'event.target.value != "Off"');
+        }
+
+        return new self($show);
+    }
+
+    private static function display(string $field, string $condition): string
+    {
+        return sprintf(
+            'this.getField(%s).display = (%s) ? display.visible : display.hidden; ',
+            self::string($field),
+            $condition,
+        );
     }
 
     /**

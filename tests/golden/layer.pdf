@@ -1,0 +1,211 @@
+%PDF-1.4
+3 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/Annots [5 0 R 7 0 R]
+/Contents 4 0 R>>
+endobj
+4 0 obj
+<</Length 454>>
+stream
+2 J
+q 0.902 g 40.00 558.00 80.00 14.00 re f Q
+q 1.0000 0 0 1.0000 40.00 538.20 cm
+BT /F1 12.00 Tf 0.00 3.30 Td (GB-50) Tj ET
+Q
+q 0.000 g 40.00 536.50 200.00 0.50 re f Q
+q 1.0000 0 0 1.0000 40.00 522.20 cm
+BT /F1 12.00 Tf 0.00 3.30 Td (GB-75) Tj ET
+Q
+q 0.000 g 40.00 520.50 200.00 0.50 re f Q
+q 1.0000 0 0 1.0000 40.00 506.20 cm
+BT /F1 12.00 Tf 0.00 3.30 Td (GB-250) Tj ET
+Q
+q 0.000 g 40.00 504.50 200.00 0.50 re f Q
+q 1.0000 0 0 1.0000 40.00 558.00 cm
+
+Q
+endstream
+endobj
+1 0 obj
+<</Type /Pages
+/Kids [3 0 R]
+/Count 1
+/MediaBox [0 0 792.00 612.00]
+>>
+endobj
+9 0 obj
+<</Length 675>>
+stream
+/CIDInit /ProcSet findresource begin
+12 dict begin
+begincmap
+/CIDSystemInfo
+<</Registry (Adobe)
+/Ordering (UCS)
+/Supplement 0
+>> def
+/CMapName /Adobe-Identity-UCS def
+/CMapType 2 def
+1 begincodespacerange
+<00> <FF>
+endcodespacerange
+6 beginbfrange
+<00> <7F> <0000>
+<86> <87> <2020>
+<91> <92> <2018>
+<93> <94> <201C>
+<96> <97> <2013>
+<A0> <FF> <00A0>
+endbfrange
+19 beginbfchar
+<80> <20AC>
+<82> <201A>
+<83> <0192>
+<84> <201E>
+<85> <2026>
+<88> <02C6>
+<89> <2030>
+<8A> <0160>
+<8B> <2039>
+<8C> <0152>
+<8E> <017D>
+<95> <2022>
+<98> <02DC>
+<99> <2122>
+<9A> <0161>
+<9B> <203A>
+<9C> <0153>
+<9E> <017E>
+<9F> <0178>
+endbfchar
+endcmap
+CMapName currentdict /CMap defineresource pop
+end
+end
+endstream
+endobj
+10 0 obj
+<</Type /Font
+/BaseFont /Helvetica
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/ToUnicode 9 0 R
+>>
+endobj
+6 0 obj
+<</Type /XObject /Subtype /Form /FormType 1 /BBox [0.00 0.00 792.00 612.00] /Resources 2 0 R /Length 346>>
+stream
+2 J
+q 1.000 g 0.00 0.00 792.00 612.00 re f Q
+q 0.831 0.929 0.741 rg 40.00 558.00 80.00 14.00 re f Q
+q 1.0000 0 0 1.0000 40.00 538.20 cm
+BT /F1 12.00 Tf 0.00 3.30 Td (GB-50) Tj ET
+Q
+q 0.000 g 40.00 536.50 200.00 0.50 re f Q
+q 1.0000 0 0 1.0000 40.00 522.20 cm
+BT /F1 12.00 Tf 0.00 3.30 Td (GB-250) Tj ET
+Q
+q 0.000 g 40.00 520.50 200.00 0.50 re f Q
+endstream
+endobj
+5 0 obj
+<</Type /Annot /Subtype /Widget
+/FT /Btn
+/T (stocked_layer)
+/Ff 65537
+/Rect [0.00 0.00 792.00 612.00]
+/P 3 0 R
+/F 6
+/AP <</N 6 0 R>>
+>>
+endobj
+8 0 obj
+<</Type /XObject /Subtype /Form /FormType 1 /BBox [0 0 80 14] /Resources <</ProcSet [/PDF /Text] /Font <</F1 10 0 R>>>> /Length 85>>
+stream
+/Tx BMC
+q
+1 1 78 12 re W n
+BT
+/F1 7 Tf
+0.000 g
+8.05 TL
+33.77 4.9 Td
+(ALL) Tj
+ET
+Q
+EMC
+endstream
+endobj
+7 0 obj
+<</Type /Annot /Subtype /Widget
+/FT /Ch
+/T (products)
+/Ff 67239936
+/Opt [[(STOCKED) (STOCKED)][(ALL) (ALL)]]
+/V (ALL)
+/DA (/F1 7 Tf 0.000 g)
+/Q 1
+/AA <</K <</S /JavaScript /JS (if \(!event.willCommit\) { var v = event.changeEx ? event.changeEx : event.change; if \(v == "STOCKED" || v == "ALL"\) { this.getField\("stocked_layer"\).display = \(v == "STOCKED"\) ? display.visible : display.hidden; } })>> /V <</S /JavaScript /JS (var v = event.value; this.getField\("stocked_layer"\).display = \(v == "STOCKED"\) ? display.visible : display.hidden; )>>>>
+/Rect [40.00 558.00 120.00 572.00]
+/P 3 0 R
+/F 4
+/AP <</N 8 0 R>>
+>>
+endobj
+11 0 obj
+<<
+/Fields [5 0 R 7 0 R]
+/DR <</Font <</F1 10 0 R>>>>
+/DA (/F1 0 Tf 0 g)
+>>
+endobj
+2 0 obj
+<<
+/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]
+/Font <<
+/F1 10 0 R
+>>
+/XObject <<
+>>
+>>
+endobj
+12 0 obj
+<<
+/Producer (fpdf/pdf-test)
+/CreationDate (D:20260826120000+00'00')
+>>
+endobj
+13 0 obj
+<<
+/Type /Catalog
+/Pages 1 0 R
+/AcroForm 11 0 R
+>>
+endobj
+xref
+0 14
+0000000000 65535 f 
+0000000612 00000 n 
+0000003153 00000 n 
+0000000009 00000 n 
+0000000109 00000 n 
+0000002022 00000 n 
+0000001536 00000 n 
+0000002424 00000 n 
+0000002173 00000 n 
+0000000698 00000 n 
+0000001422 00000 n 
+0000003061 00000 n 
+0000003258 00000 n 
+0000003346 00000 n 
+trailer
+<<
+/Size 14
+/Root 13 0 R
+/Info 12 0 R
+>>
+startxref
+3413
+%%EOF

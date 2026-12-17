@@ -12,7 +12,8 @@ use Pdf\Interactive\FieldSpec;
  * `/Subtype /Widget`.
  *
  * A checkbox, text field, choice or button records exactly one; a radio group
- * records one per option, each carrying that option's export value.
+ * records one per option, each carrying that option's export value. A placed
+ * {@see \Pdf\Node\Placement\Layer} records one carrying its drawing.
  */
 final readonly class WidgetRect
 {
@@ -24,6 +25,8 @@ final readonly class WidgetRect
         public FieldSpec $spec,
         public ?string $optionExport = null,
         public bool $optionSelected = false,
+        /** Appearance operators in page space; null means the field type draws its own. */
+        public ?string $content = null,
     ) {
     }
 
@@ -38,6 +41,7 @@ final readonly class WidgetRect
             $this->spec,
             $this->optionExport,
             $this->optionSelected,
+            $this->content,
         );
     }
 }

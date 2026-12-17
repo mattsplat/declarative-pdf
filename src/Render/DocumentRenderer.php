@@ -15,7 +15,9 @@ use Pdf\Layout\Measurer;
 use Pdf\Layout\Paginator;
 use Pdf\Layout\PhysicalPage;
 use Pdf\Layout\WidgetRect;
+use Pdf\Exception\LayoutException;
 use Pdf\Exception\PdfException;
+use Pdf\Interactive\FieldSpec;
 use Pdf\Node\Document;
 use Pdf\Node\Transition;
 use Pdf\Node\Watermark;
@@ -601,6 +603,11 @@ final class DocumentRenderer
             return;
         }
 
+        if ($area->layerField !== null) {
+            $this->renderLayerArea($stream, $geometry, $area, $area->layerField, $namer);
+            return;
+        }
+
         if ($area->blocks !== null) {
             $this->renderBlockArea($stream, $geometry, $area, $namer);
             return;
@@ -805,6 +812,52 @@ final class DocumentRenderer
         foreach ($sub->collectedWidgets() as $widget) {
             $stream->widget($widget->scaled($scale, $originX, $originYTop));
         }
+    }
+
+    /**
+     * Render a layer's areas to a stream of their own, in page space, and record
+     * it as the appearance of the layer's widget.
+     */
+    private function renderLayerArea(
+        ContentStream $stream,
+        PageGeometry $geometry,
+        \Pdf\Layout\PlacedArea $area,
+        FieldSpec $field,
+        ResourceNamer $namer,
+    ): void {
+        $rect = $area->rectPt;
+        $layer = new ContentStream($geometry, namer: $namer);
+        if ($area->layerBackground !== null) {
+            $layer->fillRect($rect->x, $rect->y, $rect->width, $rect->height, $area->layerBackground);
+        }
+        foreach ($area->layerAreas as $nested) {
+            $this->renderArea($layer, $geometry, $nested, $namer);
+        }
+
+        if ($layer->collectedWidgets() !== []) {
+            throw new LayoutException(sprintf(
+                'Layer "%s" contains a form field or another layer; place it on the page, after the layer.',
+                $field->fullName,
+            ));
+        }
+
+        foreach ($layer->collectedAnchors() as $anchor) {
+            $stream->anchor($anchor->name, $anchor->yTopPt);
+        }
+        foreach ($layer->collectedShadings() as $shading) {
+            $stream->recordShading($shading);
+        }
+        foreach ($layer->collectedAlphas() as $name => $alpha) {
+            $stream->recordAlpha($name, $alpha);
+        }
+        $stream->widget(new WidgetRect(
+            $rect->x,
+            $rect->y,
+            $rect->width,
+            $rect->height,
+            $field,
+            content: $layer->toString(),
+        ));
     }
 
     private function renderWatermark(

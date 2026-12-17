@@ -9,6 +9,7 @@ use Pdf\Geometry\BoxAlign;
 use Pdf\Geometry\Fit;
 use Pdf\Geometry\Rect;
 use Pdf\Import\ImportedPage;
+use Pdf\Interactive\FieldSpec;
 use Pdf\Layout\Box\StackBox;
 use Pdf\Style\Border;
 use Pdf\Svg\SvgShape;
@@ -36,6 +37,10 @@ final readonly class PlacedArea
         public ?ImportedPage $importPage = null,
         /** @var list<SvgShape>|null At the source's intrinsic size; the renderer scales to fit. */
         public ?array $vectorShapes = null,
+        public ?FieldSpec $layerField = null,
+        /** @var list<self> In page coordinates, like this area's own rectangle. */
+        public array $layerAreas = [],
+        public ?Color $layerBackground = null,
     ) {
     }
 
@@ -96,6 +101,19 @@ final readonly class PlacedArea
     public static function forFrame(Rect $rect, Border $border, ?Color $background): self
     {
         return new self($rect, Fit::Contain, BoxAlign::Center, frameBorder: $border, frameBackground: $background);
+    }
+
+    /** @param list<self> $areas */
+    public static function forLayer(Rect $rect, FieldSpec $field, array $areas, ?Color $background): self
+    {
+        return new self(
+            $rect,
+            Fit::Contain,
+            BoxAlign::Center,
+            layerField: $field,
+            layerAreas: $areas,
+            layerBackground: $background,
+        );
     }
 
     public static function forImport(

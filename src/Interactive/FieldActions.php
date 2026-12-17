@@ -7,7 +7,7 @@ namespace Pdf\Interactive;
 /**
  * The JavaScript actions attached to one field: the `/AA` additional-actions
  * entries (`/K` keystroke, `/F` format, `/V` validate, `/C` calculate) and, for
- * a push button, the primary `/A` click action.
+ * a push button or checkbox, the primary `/A` click action.
  *
  * A field with a `calculate` action is added to `/AcroForm /CO`.
  */

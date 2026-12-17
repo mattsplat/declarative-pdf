@@ -9,6 +9,7 @@ use Pdf\Geometry\PageGeometry;
 use Pdf\Interactive\AppearanceStream;
 use Pdf\Interactive\FieldSpec;
 use Pdf\Interactive\FieldType;
+use Pdf\Interactive\Js;
 use Pdf\Layout\WidgetRect;
 
 /**
@@ -139,6 +140,12 @@ final class AcroFormWriter
 
     private function writeAppearances(FieldSpec $spec, PlannedWidget $widget): void
     {
+        if ($widget->rect->content !== null) {
+            $this->writeLayerAppearance($widget, $widget->rect->content);
+
+            return;
+        }
+
         $w = $widget->rect->widthPt;
         $h = $widget->rect->heightPt;
         $fontObject = $spec->appearance->font->objectNumber ?? 0;
@@ -153,6 +160,19 @@ final class AcroFormWriter
             $content = $this->appearanceContent($spec, $widget->rect, $state, $w, $h);
             $this->writer->streamObjectAt($object, $content, $extra);
         }
+    }
+
+    /**
+     * A layer's content was rendered in page space, so its `/BBox` is the
+     * widget's own `/Rect` and the viewer maps one onto the other unchanged. It
+     * draws with the page resources (object 2).
+     */
+    private function writeLayerAppearance(PlannedWidget $widget, string $content): void
+    {
+        $this->writer->streamObjectAt($widget->appearances['N'], $content, sprintf(
+            '/Type /XObject /Subtype /Form /FormType 1 /BBox %s /Resources 2 0 R ',
+            $this->rectArray($widget),
+        ));
     }
 
     private function appearanceContent(FieldSpec $spec, WidgetRect $widget, string $state, float $w, float $h): string
@@ -283,24 +303,33 @@ final class AcroFormWriter
 
     private function writeWidgetEntries(FieldSpec $spec, PlannedWidget $widget, bool $parentIsSelf): void
     {
-        $rect = $widget->rect;
-        $geometry = $widget->geometry;
-        $x1 = $rect->xPt;
-        $x2 = $rect->xPt + $rect->widthPt;
-        $yTop = $geometry->flipY($rect->yTopPt);
-        $yBottom = $geometry->flipY($rect->yTopPt + $rect->heightPt);
-
-        $this->writer->line(sprintf('/Rect [%.2F %.2F %.2F %.2F]', $x1, $yBottom, $x2, $yTop));
+        $this->writer->line('/Rect ' . $this->rectArray($widget));
         $this->writer->line('/P ' . $widget->pageObject . ' 0 R');
-        $this->writer->line('/F 4');
+        // Print, plus Hidden for a widget that waits for a script to show it.
+        $this->writer->line('/F ' . ($spec->hidden ? 6 : 4));
 
         $this->writeAppearanceCharacteristics($spec);
 
         if ($spec->type === FieldType::PushButton) {
             $this->writeButtonAction($spec);
+        } elseif ($spec->actions->click !== null) {
+            $this->writeClickAction($spec->actions->click);
         }
 
         $this->writeAppearanceDict($spec, $widget, $parentIsSelf);
+    }
+
+    private function rectArray(PlannedWidget $widget): string
+    {
+        $rect = $widget->rect;
+
+        return sprintf(
+            '[%.2F %.2F %.2F %.2F]',
+            $rect->xPt,
+            $widget->geometry->flipY($rect->yTopPt + $rect->heightPt),
+            $rect->xPt + $rect->widthPt,
+            $widget->geometry->flipY($rect->yTopPt),
+        );
     }
 
     private function writeAppearanceCharacteristics(FieldSpec $spec): void
@@ -333,9 +362,14 @@ final class AcroFormWriter
                 $spec->submitFormat->actionFlags(),
             )),
             \Pdf\Interactive\ButtonKind::Push => $spec->actions->click !== null
-                ? $this->writer->line('/A <</S /JavaScript /JS ' . PdfString::text($spec->actions->click->source) . '>>')
+                ? $this->writeClickAction($spec->actions->click)
                 : null,
         };
+    }
+
+    private function writeClickAction(Js $script): void
+    {
+        $this->writer->line('/A <</S /JavaScript /JS ' . PdfString::text($script->source) . '>>');
     }
 
     private function writeAppearanceDict(FieldSpec $spec, PlannedWidget $widget, bool $parentIsSelf): void

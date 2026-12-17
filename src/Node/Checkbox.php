@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pdf\Node;
 
+use Pdf\Interactive\Js;
 use Pdf\Style\StylePatch;
 
 /**
@@ -12,7 +13,8 @@ use Pdf\Style\StylePatch;
  * `exportValue` is the name of the "on" state written to `/V` and to the FDF on
  * submit (defaults to `Yes`); the "off" state is always `/Off`. The control is
  * square: with no explicit size it is a box the height of one line of text, and
- * an optional `label` is drawn to its right.
+ * an optional `label` is drawn to its right. `script` is JavaScript ({@see Js})
+ * run on each click.
  */
 final readonly class Checkbox implements FormField
 {
@@ -26,6 +28,7 @@ final readonly class Checkbox implements FormField
         public bool $readOnly = false,
         public ?string $tooltip = null,
         private StylePatch $patch = new StylePatch(),
+        public ?Js $script = null,
     ) {
     }
 

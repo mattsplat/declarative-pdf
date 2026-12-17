@@ -48,6 +48,7 @@ use Pdf\Node\Svg;
 use Pdf\Node\PushButton;
 use Pdf\Node\RadioGroup;
 use Pdf\Node\Rule;
+use Pdf\Node\Placement\Layer;
 use Pdf\Node\SignatureField;
 use Pdf\Node\Spacer;
 use Pdf\Node\Table;
@@ -234,6 +235,29 @@ final class Measurer
         );
     }
 
+    /**
+     * The field behind a placed {@see Layer}: a read-only push button with no
+     * look of its own, since the layer's drawing is its appearance.
+     */
+    public function layerField(Layer $layer, Style $style): FieldSpec
+    {
+        return new FieldSpec(
+            FieldType::PushButton,
+            $layer->name,
+            FieldFlag::PUSHBUTTON | FieldFlag::READ_ONLY,
+            new FieldAppearance(
+                $this->fonts->use($style->fontFamily, $style->fontFace),
+                0.0,
+                $style->color,
+                null,
+                null,
+                0.0,
+                0,
+            ),
+            hidden: !$layer->visible,
+        );
+    }
+
     private function buildFieldSpec(FormField $node, Style $style, ResolvedFont $font): FieldSpec
     {
         $border = Color::gray(128);
@@ -275,6 +299,7 @@ final class Measurer
                 null,
                 [],
                 $node->exportValue,
+                actions: new FieldActions(click: $node->script),
             ),
             $node instanceof RadioGroup => new FieldSpec(
                 FieldType::Radio,
@@ -292,13 +317,18 @@ final class Measurer
                 $node->name,
                 $common | FieldFlag::COMBO
                     | ($node->editable ? FieldFlag::EDIT : 0)
-                    | ($node->sort ? FieldFlag::SORT : 0),
-                $appearance(0, $border, $subtleFill, 0.75, $choiceSize),
+                    | ($node->sort ? FieldFlag::SORT : 0)
+                    | ($node->change !== null ? FieldFlag::COMMIT_ON_SEL_CHANGE : 0),
+                $this->dropdownAppearance($node, $style, $font, $border, $subtleFill),
                 $node->tooltip,
                 $node->value !== '' ? $node->value : null,
                 null,
                 null,
                 $node->options,
+                actions: new FieldActions(
+                    keystroke: $this->keystroke($node->keystroke, $node->change),
+                    validate: $node->change,
+                ),
             ),
             $node instanceof ListBox => new FieldSpec(
                 FieldType::ListBox,
@@ -343,16 +373,53 @@ final class Measurer
 
     private function textFieldActions(TextField $node): FieldActions
     {
-        $keystroke = $node->keystroke;
-        if ($keystroke === null && $node->format?->keystrokeSource !== null) {
-            $keystroke = Js::raw($node->format->keystrokeSource);
-        }
-
         return new FieldActions(
-            keystroke: $keystroke,
+            keystroke: $this->keystroke($node->keystroke, $node->format),
             format: $node->format,
             validate: $node->validate,
             calculate: $node->calculate,
+        );
+    }
+
+    /** An explicit keystroke action, or else the one the field's recipe carries. */
+    private function keystroke(?Js $explicit, ?Js $recipe): ?Js
+    {
+        if ($explicit === null && $recipe?->keystrokeSource !== null) {
+            return Js::raw($recipe->keystrokeSource);
+        }
+
+        return $explicit;
+    }
+
+    /**
+     * The default grey frame, or none, with the node's own border and
+     * background laid over it. A field border is uniform, so the widest edge
+     * sets its width.
+     */
+    private function dropdownAppearance(
+        Dropdown $node,
+        Style $style,
+        ResolvedFont $font,
+        Color $defaultBorder,
+        Color $defaultFill,
+    ): FieldAppearance {
+        $patch = $node->patch();
+        $borderColor = $node->framed ? $defaultBorder : null;
+        $borderWidthPt = $node->framed ? 0.75 : 0.0;
+        if ($patch->border !== null) {
+            $edges = $patch->border->widthPt;
+            $borderWidthPt = max($edges->top, $edges->right, $edges->bottom, $edges->left);
+            $borderColor = $borderWidthPt > 0.0 ? $patch->border->color : null;
+        }
+
+        return new FieldAppearance(
+            $font,
+            $patch->fontSizePt ?? 0.0,
+            $style->color,
+            $borderColor,
+            $patch->background ?? ($node->framed ? $defaultFill : null),
+            $borderWidthPt,
+            $this->quadding($node->align),
         );
     }
 
